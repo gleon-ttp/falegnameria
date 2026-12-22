@@ -13,8 +13,15 @@ Landing page 3D interattiva per la falegnameria Ballico (Zanè, VI). Vite, three
 - Il modulo prepara una email (mailto): per l'invio diretto serve un servizio di posta.
 
 ## Struttura
-- `src/three/wood.js` legno calcolato nel volume: ogni taglio mostra la venatura giusta
-- `src/three/log.js` tronco e taglio geometrico
-- `src/three/furniture.js` mobili come elenchi di tavole parametriche
+- `src/three/stage.js` luci, camera, scroll, passaggio dal capannone alla stanza dentro l'armadio
+- `src/three/wood.js` i cinque legni: foto vere proiettate lungo la fibra di ogni tavola
+- `src/three/log.js` tronco, taglio a mano e segagione
+- `src/three/factory.js` segatrice, cataste, pantografo, abiti
+- `src/three/room.js` la stanza del configuratore
+- `src/three/furniture.js` armadio, tavolo, libreria, comodino come elenchi di tavole parametriche
 - `src/three/boards.js` animazione delle tavole
-- `src/three/stage.js` luci, camera, scroll
+
+## Crediti
+- `public/tex/`: legni, corteccia, pavimenti e ambienti HDR di Poly Haven (CC0), colori dei legni ritoccati per la finitura a olio.
+- `public/foto/`: Unsplash.
+- Il capannone e le macchine sono una ricostruzione generica: da sostituire o adattare con foto vere dell'officina.

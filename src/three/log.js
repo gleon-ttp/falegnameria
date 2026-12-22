@@ -166,15 +166,14 @@ export class Log {
     return done ? pts : null;
   }
 
-  // taglio longitudinale a profondità d: resta la parte dietro alla lama
-  setDepth(d) {
-    if (d !== null && this.depth !== null && Math.abs(d - this.depth) < 0.0012) return;
-    if (d === null) { if (this.depth !== null) this.reset(); return; }
-    this.clear(); this.closing = false;
-    this.depth = d;
-    if (d <= -R) return;
-    const s = d >= R + 0.02 ? this.full : slice(this.full, new THREE.Vector3(0, 0, 1), d)[1];
-    if (s.length) this.add(s, new THREE.Vector3(), new THREE.Quaternion());
+  // la segatrice è arrivata in x = s: resta solo il tronco davanti alle lame
+  setSaw(s) {
+    if (s === null) { if (this.depth !== null) this.reset(); return; }
+    if (this.depth !== null && Math.abs(s - this.depth) < 0.0015) return;
+    this.clear(); this.closing = false; this.depth = s;
+    if (s >= LEN / 2) return;
+    const g = s <= -LEN / 2 ? this.full : slice(this.full, new THREE.Vector3(1, 0, 0), s)[0];
+    if (g.length) this.add(g, new THREE.Vector3(), new THREE.Quaternion());
   }
 
   update(dt) {

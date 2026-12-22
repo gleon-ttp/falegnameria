@@ -1,127 +1,133 @@
 // Ogni mobile è un elenco di tavole: lunghezza (lungo la fibra), larghezza, spessore,
-// posizione e verso. Misure in metri, pavimento a y = 0.
+// posizione e verso. Misure in metri, pavimento a y = 0, fronte verso +z.
 import * as THREE from 'three';
 import { R, LEN } from './log.js';
 
-const basis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(
-  new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const basis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(...x), V(...y), V(...z)));
 const O = {
   x: basis([1, 0, 0], [0, 1, 0], [0, 0, 1]),    // piano, fibra lungo X
   xf: basis([1, 0, 0], [0, 0, 1], [0, -1, 0]),  // di coltello, fronte
   y: basis([0, 1, 0], [-1, 0, 0], [0, 0, 1]),   // montante, spessore su X
   yf: basis([0, 1, 0], [0, 0, 1], [1, 0, 0]),   // verticale, fronte
-  z: basis([0, 0, 1], [0, 1, 0], [-1, 0, 0]),   // piano, fibra lungo Z
   zf: basis([0, 0, 1], [1, 0, 0], [0, 1, 0]),   // di coltello, fianco
 };
 const part = (l, w, t, x, y, z, o, rot) => {
-  const q = O[o].clone();
-  if (rot) q.premultiply(rot);
-  return { l, w, t, p: new THREE.Vector3(x, y, z), q };
+  const q = O[o].clone(); if (rot) q.premultiply(rot);
+  return { l, w, t, p: V(x, y, z), q };
 };
 const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 
 export const TAVOLE = 13;
-const TK = (2 * R - 0.1) / TAVOLE;
-export const tavolaZ = (i) => (TAVOLE / 2 - 0.5 - i) * TK; // dalla prima segata all'ultima
+export const TK = (2 * R - 0.1) / TAVOLE;
+export const tavolaZ = (i) => (TAVOLE / 2 - 0.5 - i) * TK;
 
-export function boule(matrix, spread) {
-  const rq = new THREE.Quaternion().setFromRotationMatrix(matrix);
-  return Array.from({ length: TAVOLE }, (_, i) => {
+// il tronco aperto in tavole; spread le separa per l'essiccazione
+export function boule(y, spread) {
+  return { wood: Array.from({ length: TAVOLE }, (_, i) => {
     const z = tavolaZ(i), w = 2 * Math.sqrt(Math.max(0.01, (R - 0.05) ** 2 - z * z));
-    const p = part(LEN * 0.985, w, TK * 0.86, 0, 0, z + spread * (z * 1.5 + 0.12), 'xf');
-    p.p.applyMatrix4(matrix); p.q.premultiply(rq);
-    return p;
+    return part(LEN * 0.985, w, TK * 0.88, 0, y, z * (1 + spread * 0.9), 'xf');
+  }) };
+}
+
+// gruppo che ruota su un cardine verticale (ante) o scorre (cassetti)
+const cardine = (x0, y0, z0, a) => {
+  const rot = euler(0, a, 0);
+  return (l, w, t, dx, dy, dz, o) => {
+    const p = V(dx, dy, dz).applyQuaternion(rot).add(V(x0, y0, z0));
+    return part(l, w, t, p.x, p.y, p.z, o, rot);
+  };
+};
+
+/* L'armadio: vano centrale a due ante (quello in cui si entra) e, se c'è posto, due vani a ripiani. */
+export function vani(L) {
+  const t = 0.028, inner = L - 2 * t;
+  if (L < 1.5) return { t, inner, centro: inner, lato: 0 };
+  const centro = Math.min(1.08, inner * 0.5);
+  return { t, inner, centro, lato: (inner - centro - 2 * t) / 2 };
+}
+function armadio({ L, P, H, open = 0, fondo = 0 }) {
+  const wood = [], metal = [], soft = [], { t, inner, centro, lato } = vani(L), z = 0.07;
+  const y0 = z + t, h = H - z - 2 * t, cy = y0 + h / 2, D = P - 0.03;
+  wood.push(part(inner, z, 0.02, 0, z / 2, P / 2 - 0.05, 'xf'));                       // zoccolo
+  for (const s of [-1, 1]) wood.push(part(H, P - 0.024, t, s * (L / 2 - t / 2), H / 2, -0.012, 'y')); // fianchi
+  wood.push(part(inner, D, t, 0, z + t / 2, -0.012, 'x'), part(inner, D, t, 0, H - t / 2, -0.012, 'x'));
+  if (lato) for (const s of [-1, 1]) wood.push(part(h, D - 0.02, t, s * (centro / 2 + t / 2), cy, -0.014, 'y'));
+  // schiena: al centro due pannelli che scorrono dietro ai vani laterali
+  const zb = -P / 2 + 0.01, mz = centro / 2;
+  for (const s of [-1, 1]) wood.push(part(h, mz, 0.012, s * (mz / 2 + fondo * mz), cy, zb - 0.014, 'yf'));
+  if (lato) for (const s of [-1, 1]) wood.push(part(h, lato, 0.012, s * (centro / 2 + t + lato / 2), cy, zb, 'yf'));
+  const cap = H - t - 0.32;
+  if (H > 1.9) wood.push(part(centro, D - 0.06, 0.024, 0, cap, -0.03, 'x'));
+  const asta = (H > 1.9 ? cap : H - t) - 0.07;
+  metal.push(part(centro, 0.024, 0.024, 0, asta, -0.02, 'x'));
+  if (lato) for (const s of [-1, 1]) {
+    const x = s * (centro / 2 + t + lato / 2), n = Math.max(3, Math.round((h - 0.5) / 0.36)), step = (h - 0.44) / n;
+    for (let d = 0; d < 2; d++) wood.push(part(lato - 0.008, 0.205, 0.02, x, y0 + 0.11 + d * 0.215, P / 2 - 0.075, 'xf'));
+    for (let i = 0; i < n; i++) {
+      const y = y0 + 0.44 + i * step; wood.push(part(lato, D - 0.06, 0.022, x, y, -0.03, 'x'));
+      if (soft.length < 8 && i < n) soft.push({ ...part(lato * 0.62, 0.34, 0.09 + ((i * 7 + (s > 0 ? 3 : 0)) % 4) * 0.025, x + ((i % 2) - 0.5) * 0.06, 0, -0.03, 'x'), r: 0.022, base: y + 0.012 });
+    }
+  }
+  for (const k of soft) k.p.y = k.base + k.t / 2;
+  // ante: tre doghe ciascuna, maniglia verticale
+  const ante = lato ? [[-L / 2 + 0.002, lato + 1.5 * t, 1], [-centro / 2 - 0, centro / 2, 1], [centro / 2, centro / 2, -1], [L / 2 - 0.002, lato + 1.5 * t, -1]] : [[-L / 2 + 0.002, L / 2 - 0.002, 1], [L / 2 - 0.002, L / 2 - 0.002, -1]];
+  const hd = H - z - 0.006, yd = z + hd / 2 + 0.003;
+  ante.forEach(([x, w, dir], i) => {
+    const c = cardine(x, yd, P / 2 - 0.022, -dir * open * (lato && (i === 0 || i === 3) ? 1.95 : 1.72));
+    for (let k = 0; k < 3; k++) wood.push(c(hd, w / 3 - 0.0012, 0.022, dir * ((k + 0.5) * w / 3), 0, 0.011, 'yf'));
+    metal.push(c(0.32, 0.014, 0.026, dir * (w - 0.045), -0.02, 0.036, 'yf'));
   });
+  return { wood, metal, soft };
 }
 
 function tavolo({ L, P, H }) {
-  const t = 0.04, n = 5, out = [], leg = H - t, ix = L / 2 - 0.17, iz = P / 2 - 0.13;
-  for (let i = 0; i < n; i++) out.push(part(L, P / n - 0.0015, t, 0, H - t / 2, (i - 2) * P / n, 'x'));
+  const t = 0.04, n = 5, wood = [], leg = H - t, ix = L / 2 - 0.17, iz = P / 2 - 0.13;
+  for (let i = 0; i < n; i++) wood.push(part(L, P / n - 0.0012, t, 0, H - t / 2, (i - 2) * P / n, 'x'));
   for (const sx of [-1, 1]) for (const sz of [-1, 1])
-    out.push(part(leg + 0.004, 0.075, 0.06, sx * (ix + 0.035), leg / 2, sz * (iz + 0.02), 'y', euler(-sz * 0.055, 0, sx * 0.095)));
-  for (const s of [-1, 1]) out.push(part(2 * ix, 0.085, 0.024, 0, leg - 0.044, s * iz, 'xf'));
-  for (const s of [-1, 1]) out.push(part(2 * iz, 0.085, 0.024, s * ix, leg - 0.044, 0, 'zf'));
-  return { wood: out };
+    wood.push(part(leg + 0.004, 0.075, 0.06, sx * (ix + 0.035), leg / 2, sz * (iz + 0.02), 'y', euler(-sz * 0.055, 0, sx * 0.095)));
+  for (const s of [-1, 1]) wood.push(part(2 * ix, 0.085, 0.024, 0, leg - 0.044, s * iz, 'xf'));
+  for (const s of [-1, 1]) wood.push(part(2 * iz, 0.085, 0.024, s * ix, leg - 0.044, 0, 'zf'));
+  return { wood };
 }
 
 function libreria({ L, P, H }) {
-  const t = 0.028, out = [], bays = Math.max(3, Math.round(H / 0.36)), foot = 0.06;
-  const step = (H - foot - t) / bays, inner = L - 2 * t;
-  for (const s of [-1, 1]) out.push(part(H, P, t, s * (L / 2 - t / 2), H / 2, 0, 'y'));
-  for (let i = 0; i <= bays; i++) out.push(part(inner, P - 0.004, t, 0, foot + t / 2 + i * step, 0, 'x'));
-  const cols = Math.max(2, Math.round(L / 0.55));
+  const t = 0.028, wood = [], bays = Math.max(3, Math.round(H / 0.36)), foot = 0.06;
+  const step = (H - foot - t) / bays, inner = L - 2 * t, cols = Math.max(2, Math.round(L / 0.55));
+  for (const s of [-1, 1]) wood.push(part(H, P, t, s * (L / 2 - t / 2), H / 2, 0, 'y'));
+  for (let i = 0; i <= bays; i++) wood.push(part(inner, P - 0.004, t, 0, foot + t / 2 + i * step, 0, 'x'));
   for (let i = 0; i < bays; i++) for (let c = 1; c < cols; c++) {
-    if ((i * 2 + c) % 3 === 0 && cols > 2) continue; // vani di larghezza diversa
+    if ((i * 2 + c) % 3 === 0 && cols > 2) continue;
     const x = -inner / 2 + inner * (c + (i % 2 ? 0.22 : -0.16)) / cols;
-    out.push(part(step - t, P - 0.012, 0.022, x, foot + t + i * step + (step - t) / 2, 0, 'y'));
+    wood.push(part(step - t, P - 0.012, 0.022, x, foot + t + i * step + (step - t) / 2, 0, 'y'));
   }
-  return { wood: out.slice(0, 56) };
+  return { wood: wood.slice(0, 56) };
 }
 
-function madia({ L, P, H, open = 0 }) {
-  const t = 0.026, foot = 0.16, h = H - foot, out = [], doors = 4, slats = 7;
-  const inner = L - 2 * t, cy = foot + h / 2;
-  out.push(part(L, P, t, 0, H - t / 2, 0, 'x'), part(L, P, t, 0, foot + t / 2, 0, 'x'));
-  for (const s of [-1, 1]) out.push(part(h - 2 * t, P, t, s * (L / 2 - t / 2), cy, 0, 'y'));
-  out.push(part(h - 2 * t, P - 0.05, t, 0, cy, -0.012, 'y'));
-  out.push(part(inner, h - 2 * t, 0.012, 0, cy, -P / 2 + 0.01, 'xf'));
-  out.push(part(inner, P - 0.07, 0.02, 0, cy, -0.02, 'x'));
+function comodino({ L, P, H, open = 0 }) {
+  const t = 0.022, foot = Math.min(0.2, H * 0.32), h = H - foot, wood = [], metal = [], inner = L - 2 * t;
+  wood.push(part(L, P, t, 0, H - t / 2, 0, 'x'), part(L, P, t, 0, foot + t / 2, 0, 'x'));
+  for (const s of [-1, 1]) wood.push(part(h - 2 * t, P, t, s * (L / 2 - t / 2), foot + h / 2, 0, 'y'));
+  wood.push(part(inner, h - 2 * t, 0.012, 0, foot + h / 2, -P / 2 + 0.01, 'xf'));
   for (const sx of [-1, 1]) for (const sz of [-1, 1])
-    out.push(part(foot + 0.01, 0.04, 0.04, sx * (L / 2 - 0.16), foot / 2, sz * (P / 2 - 0.08), 'y', euler(-sz * 0.12, 0, sx * 0.12)));
-  const dw = inner / doors, dh = h - 2 * t - 0.006, front = P / 2 - 0.012;
-  for (let d = 0; d < doors; d++) {
-    const left = d % 2 === 0, x0 = -inner / 2 + d * dw + (left ? 0 : dw), dir = left ? 1 : -1;
-    const a = (left ? -1 : 1) * open * (1.75 + 0.12 * (d % 3)), rot = euler(0, a, 0);
-    const place = (off, z, l, w, th) => {
-      const p = new THREE.Vector3(dir * off, 0, z).applyQuaternion(rot).add(new THREE.Vector3(x0, cy, front));
-      out.push(part(l, w, th, p.x, p.y, p.z, 'yf', rot));
-    };
-    place(dw / 2, -0.008, dh, dw - 0.005, 0.014);
-    for (let i = 0; i < slats; i++) place((i + 0.5) * dw / slats, 0.006, dh, dw / slats - 0.012, 0.016);
+    wood.push(part(foot + 0.01, 0.034, 0.034, sx * (L / 2 - 0.06), foot / 2, sz * (P / 2 - 0.06), 'y', euler(-sz * 0.1, 0, sx * 0.1)));
+  const dh = (h - 2 * t) / 2, w = inner - 0.006;
+  for (let d = 0; d < 2; d++) {
+    const y = foot + t + (d + 0.5) * dh, out = open * P * (d ? 0.62 : 0.3), zf = P / 2 - 0.01 + out, b = dh * 0.62, dp = P - 0.05;
+    wood.push(part(w, dh - 0.004, 0.02, 0, y, zf, 'xf'));
+    for (const s of [-1, 1]) wood.push(part(dp, b, 0.01, s * (w / 2 - 0.012), y - 0.01, zf - dp / 2 - 0.01, 'zf'));
+    wood.push(part(w - 0.03, b, 0.01, 0, y - 0.01, zf - dp - 0.005, 'xf'), part(w - 0.03, dp, 0.008, 0, y - 0.01 - b / 2 + 0.006, zf - dp / 2 - 0.01, 'x'));
+    metal.push(part(Math.min(0.16, L * 0.32), 0.012, 0.024, 0, y + dh * 0.16, zf + 0.02, 'xf'));
   }
-  return { wood: out };
+  return { wood, metal };
 }
-
-function letto({ L, P, H }) {
-  const out = [], rail = 0.17, top = 0.32, t = 0.035, W = L + 0.1, D = P + 0.08;
-  for (const s of [-1, 1]) out.push(part(D, rail, t, s * (W / 2 - t / 2), top - rail / 2, 0, 'zf'));
-  out.push(part(W, rail, t, 0, top - rail / 2, D / 2 - t / 2, 'xf'));
-  out.push(part(W, rail, t, 0, top - rail / 2, -D / 2 + t / 2, 'xf'));
-  const n = 9;
-  for (let i = 0; i < n; i++) out.push(part(H - 0.12, (W + 0.12) / n - 0.004, 0.03, (i - (n - 1) / 2) * (W + 0.12) / n, 0.12 + (H - 0.12) / 2, -D / 2 - 0.02, 'yf', euler(-0.07, 0, 0)));
-  for (let i = 0; i < 11; i++) out.push(part(L, 0.08, 0.018, 0, top - 0.05, (i - 5) * P / 11, 'x'));
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push(part(0.18, 0.06, 0.06, sx * (W / 2 - 0.1), 0.09, sz * (D / 2 - 0.12), 'y'));
-  const pw = L > 1.2 ? L / 2 - 0.1 : L - 0.16, px = L > 1.2 ? [-L / 4, L / 4] : [0, 0];
-  return {
-    wood: out,
-    soft: [
-      { l: L, w: P, t: 0.2, p: new THREE.Vector3(0, top + 0.055, 0), q: O.x.clone(), r: 0.05 },
-      { l: L + 0.07, w: P * 0.62, t: 0.19, p: new THREE.Vector3(0, top + 0.09, P * 0.185), q: O.x.clone(), r: 0.05 },
-      ...px.map((x) => ({ l: pw, w: 0.42, t: 0.13, p: new THREE.Vector3(x, top + 0.22, -P / 2 + 0.27), q: euler(0.22, 0, 0), r: 0.06 })),
-    ],
-  };
-}
-
-export function casa() {
-  const out = [], W = 2, D = 1.5, h = 1.05, rise = 0.62;
-  for (let i = 0; i < 6; i++) out.push(part(W + 0.2, D / 6 + 0.02, 0.05, 0, 0.025, (i - 2.5) * (D / 6 + 0.028), 'x'));
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push(part(h, 0.09, 0.09, sx * (W / 2 - 0.05), 0.05 + h / 2, sz * (D / 2 - 0.05), 'y'));
-  for (let i = 0; i < 6; i++) out.push(part(W - 0.02, h / 6 - 0.008, 0.03, 0, 0.05 + (i + 0.5) * h / 6, -D / 2 + 0.03, 'xf'));
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) out.push(part(D - 0.1, h / 4 - 0.01, 0.03, s * (W / 2 - 0.03), 0.05 + (i + 0.5) * h / 4, 0, 'zf'));
-  const run = D / 2 + 0.12, a = Math.atan2(rise, D / 2), len = run / Math.cos(a), n = 5;
-  for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
-    const k = (i + 0.5) / n * len;
-    out.push(part(W + 0.34, len / n + 0.012, 0.035, 0, 0.09 + h + rise - Math.sin(a) * k + (i % 2) * 0.006, s * Math.cos(a) * k, 'x', euler(s * a, 0, 0)));
-  }
-  // un tavolino dentro casa
-  out.push(part(0.8, 0.42, 0.03, 0, 0.42, 0.12, 'x'));
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push(part(0.36, 0.035, 0.035, sx * 0.33, 0.23, 0.12 + sz * 0.15, 'y', euler(-sz * 0.08, 0, sx * 0.1)));
-  return { wood: out };
-}
-
-const kg = (parts, density) => parts.reduce((s, p) => s + p.l * p.w * p.t, 0) * density;
 
 export const MOBILI = {
+  armadio: {
+    nome: 'Armadio', build: armadio, def: { L: 220, P: 60, H: 235 }, apre: ['Apri le ante', 'Chiudi le ante'],
+    range: { L: [100, 280], P: [45, 65], H: [180, 260] },
+    nota: ({ L, H }) => { const v = vani(L / 100); return `${v.lato ? 'quattro' : 'due'} ante, ${Math.round(v.centro * 100)} cm di appenderia${v.lato ? ' e due vani a ripiani' : ''}${H > 190 ? ', cappelliera in alto' : ''}`; },
+  },
   tavolo: {
     nome: 'Tavolo', build: tavolo, def: { L: 200, P: 90, H: 75 },
     range: { L: [120, 280], P: [70, 110], H: [70, 78] },
@@ -132,19 +138,23 @@ export const MOBILI = {
     range: { L: [80, 260], P: [24, 40], H: [110, 260] },
     nota: ({ L, H }) => `circa ${Math.round(L / 100 * Math.max(3, Math.round(H / 36)) * 35 / 10) * 10} libri`,
   },
-  madia: {
-    nome: 'Madia', build: madia, def: { L: 190, P: 46, H: 82 }, apribile: true,
-    range: { L: [140, 260], P: [38, 55], H: [70, 110] },
-    nota: ({ L, P, H }) => `circa ${Math.round(L * P * (H - 16) * 0.88 / 1e4) * 10} litri di spazio`,
-  },
-  letto: {
-    nome: 'Letto', build: letto, def: { L: 160, P: 200, H: 105 },
-    range: { L: [80, 180], P: [190, 210], H: [70, 130] },
-    nota: ({ L, P }) => `per materasso ${L} × ${P}`,
+  comodino: {
+    nome: 'Comodino', build: comodino, def: { L: 48, P: 40, H: 54 }, apre: ['Apri i cassetti', 'Chiudi i cassetti'],
+    range: { L: [35, 70], P: [30, 50], H: [40, 70] },
+    nota: ({ L }) => `due cassetti da ${L - 6} cm`,
   },
 };
+export const metri = (m) => ({ L: m.L / 100, P: m.P / 100, H: m.H / 100 });
+export const costruisci = (id, mis, opt = {}) => MOBILI[id].build({ ...metri(mis), ...opt });
+export const peso = (id, mis, density) => costruisci(id, mis).wood.reduce((s, p) => s + p.l * p.w * p.t, 0) * density;
 
-export function costruisci(id, mis, open = 0) {
-  return MOBILI[id].build({ L: mis.L / 100, P: mis.P / 100, H: mis.H / 100, open });
+// vista esplosa: ogni pezzo si allontana lungo la sua direzione naturale
+export function esplodi(lay, H, k) {
+  const move = (list, n0 = 0) => list?.map((a, i) => {
+    const t = k(i + n0, list.length + n0); if (t <= 0) return a;
+    const front = a.p.z > 0.2 ? 1 : a.p.z < -0.2 ? -1 : 0;
+    const p = a.p.clone(); p.x *= 1 + 0.55 * t; p.y = a.p.y + (a.p.y - H * 0.35) * 0.32 * t + 0.12 * t; p.z += (front * 0.75 + (i % 3) * 0.06) * t;
+    return { ...a, p, q: a.q.clone().premultiply(euler(0, Math.sin(i * 2.1) * 0.14 * t, Math.cos(i * 1.7) * 0.05 * t)) };
+  });
+  return { wood: move(lay.wood), metal: move(lay.metal, 40), soft: lay.soft };
 }
-export const peso = (id, mis, density) => kg(costruisci(id, mis).wood, density);

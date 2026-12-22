@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Ballico mobili Zanè</title>
-<meta name="claude:search" content="Landing page interattiva in 3D di Ballico, falegnameria di Zanè. Si taglia un tronco trascinando una linea, si muove la lama per vedere le venature, si guarda il tronco diventare un tavolo e si progetta un mobile su misura scegliendo legno e dimensioni. Fondo blu polvere, legno e rosso matita.">
+<meta name="claude:search" content="Landing page 3D di Ballico, falegnameria di Zanè. Si taglia un tronco in un capannone fotografico, una sega multilame lo apre in tavole, si trascina il disegno tecnico di un armadio, ci si entra dentro e si esce in una stanza dove si configura armadio, tavolo, libreria o comodino in cinque legni.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Ballico, mobili per la casa a Zanè (Vicenza): tavoli, librerie, madie, letti e arredi completi in legno massello, costruiti su misura per casa tua. Disegna il tuo mobile in 3D e chiedi un preventivo.">
-<meta name="theme-color" content="#2746c7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232746c7'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='15' cy='17' r='11'/%3E%3Ccircle cx='14' cy='17.500' r='6.500'/%3E%3Ccircle cx='13.500' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-BrVERs29.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Da09PypS.css">
+<meta name="description" content="Ballico, mobili per la casa a Zanè (Vicenza): armadi, tavoli, librerie e comodini su misura. Disegna il tuo mobile in 3D, scegli il legno e chiedi un preventivo.">
+<meta name="theme-color" content="#1b1d1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f49c8'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='15' cy='17' r='11'/%3E%3Ccircle cx='14' cy='17.500' r='6.500'/%3E%3Ccircle cx='13.500' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DuMq9XlA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Nz0Y9IRx.css">
 </head>
 <body>
+<div id="carico" role="status">Accendiamo le luci del capannone<i></i></div>
 <a class="skip" href="#mobile">Vai al configuratore</a>
 
-<header id="testata" data-tone="blu">
+<header id="testata" data-tone="chiaro">
   <a class="logo" href="#hero"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="15" cy="17" r="8.500"/><circle cx="14" cy="17.500" r="3"/></g></svg><span data-ditta="nome">Ballico</span></a>
   <nav aria-label="Principale">
-    <a href="#taglio">Il legno</a><a href="#stanze">La casa</a><a href="#metodo">Il metodo</a>
+    <a href="#disegno">Il disegno</a><a href="#stanze">La casa</a><a href="#metodo">Il metodo</a>
   </nav>
   <a class="btn small" href="#contatti">Chiedi un preventivo</a>
 </header>
@@ -25,81 +26,83 @@
 <canvas id="scena" aria-hidden="true"></canvas>
 
 <main>
-<section id="hero" data-tone="blu">
+<section id="hero" data-tone="chiaro">
   <svg id="gesso" aria-hidden="true"><line/></svg>
   <div class="in">
-    <h1>Mobili su misura, dal tronco a casa tua</h1>
+    <h1>Mobili su misura, costruiti a Zanè</h1>
     <div class="sotto">
-      <p>A Zanè progettiamo e costruiamo in legno massello: tavoli, librerie, cucine, camere, arredi completi.</p>
+      <p>Armadi, tavoli, librerie e arredi completi in legno, dal tronco alla stanza in cui vivranno.</p>
       <a class="btn" href="#mobile">Disegna il tuo mobile</a>
     </div>
   </div>
   <div class="gioco">
-    <p id="invito" role="status">Trascina una linea sul tronco: lo tagliamo lì.</p>
+    <p id="invito" role="status">Trascina una linea sul tronco per tagliarlo</p>
     <button id="taglia" type="button">Taglia per me</button>
-    <button id="ricomponi" type="button" hidden>Ricomponi il tronco</button>
+    <button id="ricomponi" type="button" hidden>Ricomponi</button>
   </div>
 </section>
 
-<section id="taglio" data-tone="blu">
+<section id="sega" data-tone="chiaro">
+  <div class="fisso"><ol class="fasi">
+    <li><h2>Il tronco entra in sega</h2><p>Quattordici lame lavorano insieme. Un solo passaggio e il tronco è aperto in tavole.</p></li>
+    <li><h2>Le tavole prendono aria</h2><p>Staccate una dall’altra, si assestano prima della lavorazione. La venatura del mobile è già lì.</p></li>
+  </ol></div>
+</section>
+
+<section id="disegno" data-tone="carta">
   <div class="fisso">
-    <div class="testo">
-      <h2>Sposta la lama, cambia il disegno</h2>
-      <p>La venatura sono gli anelli dell’albero visti da un’angolazione diversa. Scegliere dove tagliare è già disegnare il mobile.</p>
-    </div>
-    <div class="lama">
-      <div class="esito" aria-live="polite"><strong id="tnome">Taglio tangenziale</strong><span id="tdesc"></span></div>
-      <label for="prof">Posizione della lama</label>
-      <input id="prof" class="righello" type="range" min="0" max="100" value="30">
-      <div class="capi" aria-hidden="true"><span>corteccia</span><span>cuore</span></div>
-    </div>
+    <div class="foglio"></div>
+    <svg id="tavola" role="img" aria-label="Disegno tecnico dell’armadio: prospetto, fianco e pianta con le misure"></svg>
+    <button type="button" class="tira" id="tiraL" role="slider" aria-label="Larghezza dell’armadio"></button>
+    <button type="button" class="tira" id="tiraH" role="slider" aria-label="Altezza dell’armadio"></button>
+    <div class="testo"><h2>Prima si disegna</h2><p>Trascina le due maniglie blu. L’armadio qui sotto verrà costruito con le tue misure.</p></div>
+    <dl class="cartiglio">
+      <div><dt>Oggetto</dt><dd>Armadio</dd></div><div><dt>Misure</dt><dd id="cmis"></dd></div>
+      <div><dt>Pezzi</dt><dd id="cpez"></dd></div><div><dt>Officina</dt><dd>Ballico, Zanè</dd></div>
+    </dl>
   </div>
 </section>
 
-<section id="nascita" data-tone="blu">
-  <div class="fisso">
-    <ol id="fasi">
-      <li><h2>Si sega</h2><p>Il tronco si apre in tavole, impilate nell’ordine esatto in cui stavano nell’albero.</p></li>
-      <li><h2>Si aspetta</h2><p>Le tavole riposano staccate, con l’aria che ci gira intorno. Regola di bottega: circa un anno per ogni pollice di spessore.</p></li>
-      <li><h2>Si incastra</h2><p>Gambe, fasce e piano si trovano. Gli incastri tengono anche quando il legno si muove con le stagioni.</p></li>
-    </ol>
-  </div>
+<section id="armadio" data-tone="chiaro">
+  <div class="fisso"><ol class="fasi">
+    <li><h2>Poi si monta</h2><p id="pezzi"></p></li>
+    <li class="centro"><h2>Entra pure</h2></li>
+  </ol></div>
 </section>
 
 <section id="mobile" data-tone="carta">
   <div class="presa" id="presa"></div>
   <svg id="quote" aria-hidden="true"></svg>
-  <div class="in">
-    <h2>Disegna il tuo mobile</h2>
-    <form id="pannello" aria-label="Configuratore">
-      <fieldset class="tipi"><legend>Che cosa ti serve</legend><div id="tipi"></div></fieldset>
-      <fieldset class="legni"><legend>Il legno</legend><div id="legni"></div></fieldset>
-      <fieldset class="misure"><legend>Le misure</legend><div id="misure"></div></fieldset>
-      <p id="nota" aria-live="polite"></p>
-      <div class="azioni">
-        <a class="btn" id="chiedi" href="#contatti">Chiedi il preventivo</a>
-        <button id="ante" class="linea" type="button" hidden>Apri le ante</button>
-      </div>
-    </form>
-  </div>
+  <form id="pannello" aria-label="Configuratore">
+    <h2>Il tuo mobile, a casa tua</h2>
+    <fieldset class="tipi" aria-label="Mobile"><div id="tipi"></div></fieldset>
+    <fieldset class="legni"><legend>Legno</legend><div id="legni"></div><p id="lnota" aria-live="polite"></p></fieldset>
+    <fieldset class="misure"><legend>Misure</legend><div id="misure"></div></fieldset>
+    <p id="nota" aria-live="polite"></p>
+    <div class="azioni">
+      <a class="btn" id="chiedi" href="#contatti">Chiedi il preventivo</a>
+      <button id="vicino" class="linea" type="button" aria-pressed="false">Da vicino</button>
+      <button id="ante" class="linea" type="button"></button>
+    </div>
+  </form>
 </section>
 
-<section id="stanze" data-tone="foto">
+<section id="stanze" data-tone="chiaro">
   <div id="assi" role="img" aria-label="Cucina"></div>
   <div class="in">
-    <h2>E poi tutta la casa</h2>
+    <h2>Una stanza alla volta</h2>
     <div id="elenco" role="group" aria-label="Scegli una stanza"></div>
-    <div class="scheda"><p id="stesto" aria-live="polite"></p><a class="btn bianco" id="slink" href="#contatti">Parliamo della cucina</a></div>
+    <div class="scheda"><p id="stesto" aria-live="polite"></p><a class="btn" id="slink" href="#contatti">Parliamo della cucina</a></div>
   </div>
 </section>
 
-<section id="metodo" data-tone="rosso">
-  <div class="in"><h2>Dalla prima telefonata all’ultima vite</h2>
-    <div class="frecce"><button type="button" id="prima" aria-label="Passo precedente">←</button><button type="button" id="dopo" aria-label="Passo successivo">→</button></div></div>
+<section id="metodo" data-tone="chiaro">
+  <div class="in"><h2>Come lavoriamo insieme</h2>
+    <div class="frecce"><button type="button" id="prima" aria-label="Passo precedente"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" id="dopo" aria-label="Passo successivo"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
   <div id="metro" tabindex="0" role="region" aria-label="Le fasi del lavoro, scorri in orizzontale"><ol id="passi"></ol></div>
 </section>
 
-<section id="contatti" data-tone="blu">
+<section id="contatti" data-tone="chiaro">
   <div class="in">
     <div class="modulo">
       <h2>Raccontaci la tua casa</h2>

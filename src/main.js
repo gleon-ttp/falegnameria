@@ -1,9 +1,8 @@
 import Lenis from 'lenis';
 import { DITTA } from './config.js';
 import { Stage } from './three/stage.js';
-import { MOBILI, peso } from './three/furniture.js';
+import { MOBILI, peso, costruisci } from './three/furniture.js';
 import { ESSENZE } from './three/wood.js';
-import { R } from './three/log.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -16,7 +15,7 @@ for (const el of document.querySelectorAll('[data-ditta]')) {
 }
 
 /* ---------- scena ---------- */
-const secs = { hero: $('hero'), taglio: $('taglio'), nascita: $('nascita'), mobile: $('mobile'), contatti: $('contatti') };
+const secs = { hero: $('hero'), sega: $('sega'), disegno: $('disegno'), armadio: $('armadio'), mobile: $('mobile'), contatti: $('contatti') };
 let stage = null;
 try { stage = new Stage($('scena'), secs, reduced); } catch (e) { console.warn('3D non disponibile', e); document.documentElement.classList.add('no3d'); }
 
@@ -57,11 +56,11 @@ if (stage) {
   hero.addEventListener('pointercancel', () => { da = null; gesso.classList.remove('on'); });
   hero.addEventListener('pointerup', (e) => {
     if (!da) return; const a = da, b = at(e); da = null;
-    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 30) { gesso.classList.remove('on'); invito.textContent = 'Tieni premuto e trascina una linea attraverso il tronco.'; return; }
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 30) { gesso.classList.remove('on'); invito.textContent = 'Tieni premuto e trascina attraverso il tronco'; return; }
     if (stage.log.closing) { gesso.classList.remove('on'); return; }
     const pieno = stage.log.pieces.length >= 12;
-    if (taglia(a, b)) invito.textContent = stage.log.pieces.length >= 12 ? 'Basta così: ricomponilo e ricomincia.' : 'Venature vere a ogni taglio. Ancora uno?';
-    else invito.textContent = pieno ? 'Basta così: ricomponilo e ricomincia.' : 'La linea deve attraversare il tronco da parte a parte.';
+    if (taglia(a, b)) invito.textContent = stage.log.pieces.length >= 12 ? 'È a pezzi: ricomponilo per ricominciare' : 'Prova ancora, anche di traverso';
+    else invito.textContent = pieno ? 'È a pezzi: ricomponilo per ricominciare' : 'Attraversa il tronco da parte a parte';
   });
   $('taglia').addEventListener('click', () => {
     toccato = true;
@@ -69,30 +68,16 @@ if (stage) {
     const d = [Math.cos(a) * len, Math.sin(a) * len];
     gessoDa([cx - d[0], cy - d[1]], [cx + d[0], cy + d[1]], reduced ? 0 : 320);
   });
-  $('ricomponi').addEventListener('click', () => { stage.log.recompose(); $('ricomponi').hidden = true; invito.textContent = 'Trascina una linea sul tronco: lo tagliamo lì.'; });
-  sleep(1300).then(() => { if (!toccato && scrollY < 60) { const [a, b] = stage.face(); gessoDa(a, b, reduced ? 0 : 520); } });
+  $('ricomponi').addEventListener('click', () => { stage.log.recompose(); $('ricomponi').hidden = true; invito.textContent = 'Trascina una linea sul tronco per tagliarlo'; });
+  const carico = $('carico');
+  stage.load((p) => { carico.style.setProperty('--p', p); }).catch((e) => console.warn('Texture non caricate', e)).then(() => { carico.classList.add('via'); return sleep(1500); }).then(() => { if (!toccato && scrollY < 60) { const [a, b] = stage.face(); gessoDa(a, b, reduced ? 0 : 520); } });
 }
-
-/* ---------- la lama ---------- */
-const TAGLI = [
-  [38, 'Taglio tangenziale', 'Fiamme larghe e mosse. Per piani e frontali che si fanno guardare.'],
-  [74, 'Taglio semiradiale', 'Righe che si stringono verso i bordi. L’equilibrio tra disegno e tenuta.'],
-  [101, 'Taglio radiale', 'Righe dritte e fitte, il più stabile. Per gambe, telai e ante.'],
-];
-function lama() {
-  const v = +$('prof').value, [, n, d] = TAGLI.find((t) => v < t[0]);
-  if ($('tnome').textContent !== n || !$('tdesc').textContent) { $('tnome').textContent = n; $('tdesc').textContent = d; }
-  $('prof').setAttribute('aria-valuetext', n);
-  if (stage) stage.depthUser = (R - 0.035) * (1 - v / 100);
-}
-let lamaMossa = false;
-$('prof').addEventListener('input', () => { lamaMossa = true; lama(); }); lama();
 
 /* ---------- configuratore ---------- */
-const stato = { id: 'tavolo', legno: 'rovere', mis: Object.fromEntries(Object.entries(MOBILI).map(([k, m]) => [k, { ...m.def }])), scelto: false };
+const stato = { id: 'armadio', legno: 'rovere', mis: Object.fromEntries(Object.entries(MOBILI).map(([k, m]) => [k, { ...m.def }])), scelto: false };
 const NOMI = { L: 'Lunghezza', P: 'Profondità', H: 'Altezza' };
-$('tipi').innerHTML = Object.entries(MOBILI).map(([k, m]) => `<label><input type="radio" name="tipo" id="tipo-${k}" value="${k}"${k === 'tavolo' ? ' checked' : ''}><span>${m.nome}</span></label>`).join('');
-$('legni').innerHTML = Object.entries(ESSENZE).map(([k, e]) => `<label><input type="radio" name="legno" id="legno-${k}" value="${k}"${k === 'rovere' ? ' checked' : ''}><i style="background:repeating-linear-gradient(94deg,${e.light} 0 5px,color-mix(in srgb,${e.light},${e.dark} 45%) 7px 8px,${e.light} 11px 13px)"></i>${e.nome}</label>`).join('');
+$('tipi').innerHTML = Object.entries(MOBILI).map(([k, m]) => `<label><input type="radio" name="tipo" id="tipo-${k}" value="${k}"${k === 'armadio' ? ' checked' : ''}><span>${m.nome}</span></label>`).join('');
+$('legni').innerHTML = Object.entries(ESSENZE).map(([k, e]) => `<label><input type="radio" name="legno" id="legno-${k}" value="${k}"${k === 'rovere' ? ' checked' : ''}><i style="background-image:url(${import.meta.env.BASE_URL}tex/${k}.webp)"></i>${e.nome}</label>`).join('');
 $('misure').innerHTML = Object.entries(NOMI).map(([k, n]) => `<div><label for="mis-${k}"><span id="nome-${k}">${n}</span><output id="out-${k}" for="mis-${k}"></output></label><input class="righello" type="range" id="mis-${k}" data-k="${k}"></div>`).join('');
 const frase = () => { const m = stato.mis[stato.id]; return `${MOBILI[stato.id].nome} in ${ESSENZE[stato.legno].nome.toLowerCase()}, ${m.L} × ${m.P} × ${m.H} cm`; };
 function mostra() {
@@ -103,19 +88,22 @@ function mostra() {
   }
   $('nome-L').textContent = stato.id === 'tavolo' ? 'Lunghezza' : 'Larghezza';
   $('nota').textContent = `${m.nota(v)[0].toUpperCase()}${m.nota(v).slice(1)}, circa ${Math.round(peso(stato.id, v, ESSENZE[stato.legno].density))} kg di legno.`;
-  $('ante').hidden = !m.apribile;
-  if (stage) $('ante').textContent = stage.furn.openTo ? 'Chiudi le ante' : 'Apri le ante';
+  $('ante').hidden = !m.apre;
+  if (stage && m.apre) $('ante').textContent = m.apre[stage.furn.openTo ? 1 : 0];
+  $('lnota').textContent = ESSENZE[stato.legno].nota;
 }
 $('pannello').addEventListener('input', (e) => {
   const t = e.target; stato.scelto = true;
-  if (t.name === 'tipo') { stato.id = t.value; stage?.setMobile(stato.id, stato.mis[stato.id]); if (stage) { stage.orbit.yaw = 0; } }
+  if (t.name === 'tipo') { stato.id = t.value; stage?.setMobile(stato.id, stato.mis[stato.id]); if (stage) { stage.orbit.yaw = 0; vicino(0); } }
   else if (t.name === 'legno') { stato.legno = t.value; stage?.essenza(t.value); }
   else if (t.dataset.k) { stato.mis[stato.id][t.dataset.k] = +t.value; stage?.setMobile(stato.id, stato.mis[stato.id]); }
-  mostra(); progetto();
+  mostra(); progetto(); if (stato.id === 'armadio') tavola(true);
 });
 $('pannello').addEventListener('submit', (e) => e.preventDefault());
-const ante = () => { if (!stage || !MOBILI[stato.id].apribile) return; stage.furn.openTo = stage.furn.openTo ? 0 : 1; mostra(); };
+const ante = () => { if (!stage || !MOBILI[stato.id].apre) return; stage.furn.openTo = stage.furn.openTo ? 0 : 1; mostra(); };
 $('ante').addEventListener('click', ante);
+const vicino = (v) => { if (!stage) return; stage.macroTo = v; $('vicino').setAttribute('aria-pressed', !!v); $('vicino').textContent = v ? 'Intero' : 'Da vicino'; };
+$('vicino').addEventListener('click', () => vicino(stage.macroTo ? 0 : 1));
 $('chiedi').addEventListener('click', () => { stato.scelto = true; progetto(); });
 mostra();
 if (stage) {
@@ -134,19 +122,76 @@ const quote = $('quote');
 quote.innerHTML = ['L', 'P', 'H'].map((k) => `<g data-k="${k}"><path/><text dy="6"></text></g>`).join('');
 const qg = [...quote.children].map((g) => [g.querySelector('path'), g.querySelector('text')]);
 function quota() {
-  const on = stage.mode === 'mobile' && Math.abs(scrollY - stage.box.mobile.a) < stage.h * 0.6;
+  const on = stage.mode === 'casa' && Math.abs(scrollY - stage.box.mobile.a) < stage.h * 0.4 && stage.macro < 0.05 && stage.furn.open < 0.05;
   quote.style.opacity = on ? 1 : 0; if (!on) return;
-  const f = stage.fit, l = f.L / 2, d = f.P / 2, cam = stage.camera.position, sz = cam.z >= 0 ? 1 : -1, sx = cam.x >= 0 ? 1 : -1, g = 0.14;
+  const f = stage.fit, l = f.L / 2, d = f.P / 2, cam = stage.camera.position, Z = stage.mob.group.position.z, sz = cam.z - Z >= 0 ? 1 : -1, sx = cam.x >= 0 ? 1 : -1, g = Math.min(0.14, f.L * 0.16);
   const def = [
     [[-l, 0, sz * (d + g)], [l, 0, sz * (d + g)], f.L], [[sx * (l + g), 0, -d], [sx * (l + g), 0, d], f.P], [[-sx * (l + g), 0, sz * d], [-sx * (l + g), f.H, sz * d], f.H],
   ];
   def.forEach(([a, b, v], i) => {
-    const p = stage.project(...a), q = stage.project(...b), n = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [-(q[1] - p[1]) / n * 7, (q[0] - p[0]) / n * 7];
+    const p = stage.project(a[0], a[1], a[2] + Z), q = stage.project(b[0], b[1], b[2] + Z), n = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [-(q[1] - p[1]) / n * 7, (q[0] - p[0]) / n * 7];
     qg[i][0].setAttribute('d', `M${p}L${q}` + [p, q].map((e) => `M${e[0] - u[0]} ${e[1] - u[1]}L${e[0] + u[0]} ${e[1] + u[1]}`).join(''));
     qg[i][1].setAttribute('x', (p[0] + q[0]) / 2); qg[i][1].setAttribute('y', (p[1] + q[1]) / 2);
     const s = `${Math.round(v * 100)}`; if (qg[i][1].textContent !== s) qg[i][1].textContent = s;
     qg[i][1].style.opacity = n < 34 ? 0 : 1;
   });
+}
+
+/* ---------- la tavola da disegno ---------- */
+const tav = $('tavola'), foglio = document.querySelector('.foglio'), dis = $('disegno');
+let ultimaT = '', nodi = null;
+function tavola(forza) {
+  if (!stage) return;
+  const m = stato.mis.armadio, d = stage.pFoglio, c = stage.pArm, y = dis.getBoundingClientRect();
+  if (y.top > stage.h || y.bottom < 0) return;
+  const via = Math.min(1, Math.max(0, (d - 0.74) / 0.2)), traccia = Math.min(1, Math.max(0, (d + 0.12) / 0.5));
+  foglio.style.opacity = 1 - via; dis.classList.toggle('libero', via > 0.02);
+  tav.style.opacity = 1 - Math.min(1, Math.max(0, (d - 0.86) / 0.12));
+  // durante l'arrivo del foglio la camera non è ancora di fronte: si usa l'inquadratura del foglio
+  const v = stage.poses().foglio, H = m.H / 100, L = m.L / 100, P = m.P / 100;
+  const k = stage.h / (2 * Math.tan(v.fov * Math.PI / 360) * (v.pos.z - P / 2)), cx = stage.w * (0.5 + v.sx), cy = stage.h * (0.5 + v.sy) + v.pos.y * k;
+  const X = (x) => +(cx + x * k).toFixed(1), Y = (h) => +(cy - h * k).toFixed(1);
+  const chiave = [m.L, m.P, m.H, stage.w, stage.h, k.toFixed(1), cy.toFixed(0)].join();
+  if (chiave !== ultimaT || forza || !nodi) {
+    ultimaT = chiave;
+    const r = (x0, y0, x1, y1, cl) => `<rect class="${cl}" pathLength="1" x="${Math.min(X(x0), X(x1))}" y="${Y(y1)}" width="${Math.abs(x1 - x0) * k}" height="${Math.abs(y1 - y0) * k}"/>`;
+    const quotaH = (xa, xb, yy, t) => `<g class="q"><path d="M${xa} ${yy}H${xb}M${xa - 5} ${yy + 5}l10-10M${xb - 5} ${yy + 5}l10-10"/><text x="${(xa + xb) / 2}" y="${yy - 8}">${t}</text></g>`;
+    const quotaV = (ya, yb, xx, t) => `<g class="q"><path d="M${xx} ${ya}V${yb}M${xx - 5} ${ya + 5}l10-10M${xx - 5} ${yb + 5}l10-10"/><text transform="translate(${xx - 8} ${(ya + yb) / 2}) rotate(-90)">${t}</text></g>`;
+    let s = '';
+    for (const p of stage.sagome()) s += r(p.x0, p.y0, p.x1, p.y1, p.vista ? 'v' : 'n');
+    s += r(-L / 2, 0, L / 2, H, 'f');
+    s += quotaV(Y(H), Y(0), X(-L / 2) - 26, m.H);
+    const lar = L > 1.5 ? (Math.min(1.08, (L - 0.056) * 0.5)) : 0;
+    if (lar) { s += quotaH(X(-L / 2), X(-lar / 2), Y(0) + 34, Math.round((L - lar) * 50)) + quotaH(X(-lar / 2), X(lar / 2), Y(0) + 34, Math.round(lar * 100)) + quotaH(X(lar / 2), X(L / 2), Y(0) + 34, Math.round((L - lar) * 50)); }
+    s += quotaH(X(-L / 2), X(L / 2), Y(0) + (lar ? 66 : 34), m.L);
+    if (!stage.narrow) { // fianco e pianta
+      const o = L / 2 + 0.62; s += r(o, 0, o + P, H, 'f') + r(o + P - 0.022, 0.07, o + P, H, 'v') + r(o, 0, o + 0.012, H, 'n') + `<path class="asse" d="M${X(o + P / 2)} ${Y(H) - 18}V${Y(0) + 18}"/>` + quotaH(X(o), X(o + P), Y(0) + 34, m.P);
+      s += `<text class="t" x="${X(o)}" y="${Y(H) - 28}">Fianco</text>`;
+    }
+    s += `<text class="t" x="${X(-L / 2)}" y="${Y(H) - 28}">Prospetto</text>`;
+    tav.innerHTML = s; nodi = [...tav.querySelectorAll('rect')];
+    const pez = costruisci('armadio', m); $('cmis').textContent = `${m.L} × ${m.P} × ${m.H} cm`; $('cpez').textContent = pez.wood.length;
+    const tl = $('tiraL'), th = $('tiraH');
+    tl.style.transform = `translate(${X(L / 2)}px,${Y(H / 2)}px)`; th.style.transform = `translate(${X(0)}px,${Y(H)}px)`;
+    for (const [e, a] of [[tl, 'L'], [th, 'H']]) { const g = MOBILI.armadio.range[a]; e.setAttribute('aria-valuemin', g[0]); e.setAttribute('aria-valuemax', g[1]); e.setAttribute('aria-valuenow', m[a]); e.setAttribute('aria-valuetext', `${m[a]} centimetri`); }
+    tavola.k = k;
+  }
+  const n = nodi.length; nodi.forEach((e, i) => { const t = Math.min(1, Math.max(0, traccia * 1.6 - i / n * 0.6)); if (e.className.baseVal === 'n') e.style.opacity = t; else e.style.strokeDashoffset = 1 - t; });
+  tav.style.setProperty('--q', Math.max(0, traccia * 3 - 2));
+}
+const contaPezzi = () => { $('pezzi').textContent = `${costruisci('armadio', stato.mis.armadio).wood.length} pezzi di legno, tagliati sulle misure che hai appena disegnato.`; };
+contaPezzi();
+function misuraA(a, v) {
+  const [lo, hi] = MOBILI.armadio.range[a]; v = Math.round(Math.min(hi, Math.max(lo, v)));
+  if (v === stato.mis.armadio[a]) return;
+  stato.mis.armadio[a] = v; stage.misA = { ...stato.mis.armadio }; contaPezzi(); if (stato.id === 'armadio') { stage.setMobile('armadio', stato.mis.armadio); stato.scelto = true; mostra(); progetto(); }
+}
+for (const [id, a] of [['tiraL', 'L'], ['tiraH', 'H']]) {
+  const e = $(id); let s = null;
+  e.addEventListener('pointerdown', (ev) => { s = [ev.clientX, ev.clientY, stato.mis.armadio[a], tavola.k]; e.setPointerCapture(ev.pointerId); });
+  e.addEventListener('pointermove', (ev) => { if (s) misuraA(a, s[2] + (a === 'L' ? (ev.clientX - s[0]) * 2 : s[1] - ev.clientY) / s[3] * 100); });
+  for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, () => { s = null; });
+  e.addEventListener('keydown', (ev) => { const v = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[ev.key]; if (v) { ev.preventDefault(); misuraA(a, stato.mis.armadio[a] + v); } });
 }
 
 /* ---------- le stanze ---------- */
@@ -184,8 +229,8 @@ $('slink').addEventListener('click', () => { const m = $('messaggio'); if (!m.va
 const PASSI = [
   ['Ci sentiamo', 'Ci dici che cosa ti serve e per quale stanza. Bastano due foto e le misure a spanne.'],
   ['Misuriamo', 'Veniamo a casa tua con il metro, guardiamo la luce, i muri e che cosa c’è già.'],
-  ['Disegniamo', 'Ricevi il progetto in 3D, i campioni di legno da toccare e un preventivo chiaro.'],
-  ['Costruiamo', 'Scegliamo le tavole una per una. Durante il lavoro puoi passare in laboratorio a vedere.'],
+  ['Disegniamo', 'Ricevi il disegno con le misure, i campioni di legno da toccare e il preventivo.'],
+  ['Costruiamo', 'Le macchine tagliano e forano sulle misure del disegno. Il montaggio di prova si fa in officina.'],
   ['Montiamo', 'Portiamo e montiamo noi. Alla fine puliamo e ti spieghiamo come curare il legno.'],
 ];
 $('passi').innerHTML = PASSI.map(([t, d], i) => `<li><b aria-hidden="true">${i + 1}</b><h3>${t}</h3><p>${d}</p></li>`).join('');
@@ -193,9 +238,9 @@ const metro = $('metro'), passo = (s) => metro.scrollBy({ left: s * $('passi').f
 $('prima').addEventListener('click', () => passo(-1)); $('dopo').addEventListener('click', () => passo(1));
 {
   let x = null;
-  metro.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { x = e.clientX; metro.classList.add('tira'); metro.setPointerCapture(e.pointerId); } });
+  metro.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { x = e.clientX; metro.classList.add('tira-metro'); metro.setPointerCapture(e.pointerId); } });
   metro.addEventListener('pointermove', (e) => { if (x !== null) { metro.scrollLeft -= e.clientX - x; x = e.clientX; } });
-  for (const t of ['pointerup', 'pointercancel']) metro.addEventListener(t, () => { x = null; metro.classList.remove('tira'); });
+  for (const t of ['pointerup', 'pointercancel']) metro.addEventListener(t, () => { x = null; metro.classList.remove('tira-metro'); });
 }
 
 /* ---------- la richiesta ---------- */
@@ -209,7 +254,7 @@ $('richiesta').addEventListener('submit', (e) => {
   if (vuoti.length) { out.textContent = 'Ci servono il tuo nome e un recapito per risponderti.'; vuoti[0].focus(); return; }
   const testo = [`Nome: ${$('nome').value.trim()}`, `Recapito: ${$('recapito').value.trim()}`, stato.scelto && `Mobile: ${frase()}`, $('messaggio').value.trim()].filter(Boolean).join('\n');
   const p = document.createElement('p'), pre = document.createElement('pre'), b = document.createElement('button'), a = document.createElement('a');
-  a.className = 'btn bianco'; a.href = `mailto:${DITTA.email}?subject=${encodeURIComponent('Richiesta di preventivo')}&body=${encodeURIComponent(testo)}`; a.textContent = 'Apri nella tua email'; a.style.margin = '0 12px 0 0';
+  a.className = 'btn'; a.href = `mailto:${DITTA.email}?subject=${encodeURIComponent('Richiesta di preventivo')}&body=${encodeURIComponent(testo)}`; a.textContent = 'Apri nella tua email'; a.style.margin = '0 12px 0 0';
   p.textContent = `La richiesta è pronta, manca solo l’invio: aprila nella tua email oppure copiala e scrivi a ${DITTA.email}.`;
   pre.textContent = testo; b.type = 'button'; b.textContent = 'Copia il testo';
   b.onclick = () => navigator.clipboard.writeText(testo).then(() => { b.textContent = 'Copiato'; }, () => { getSelection().selectAllChildren(pre); b.textContent = 'Selezionato, ora copia'; });
@@ -218,10 +263,11 @@ $('richiesta').addEventListener('submit', (e) => {
 });
 
 /* ---------- ciclo ---------- */
-const fasi = [...$('fasi').children], tone = $('testata'), sezioni = [...document.querySelectorAll('main>section')];
-let ultimo = performance.now(), fase = -1, t0 = 0, yPrima = 0;
+const tone = $('testata'), sezioni = [...document.querySelectorAll('main>section')];
+const gruppi = [['sega', (s) => (s.pSega < 0.6 ? 0 : 1)], ['armadio', (s) => (s.pArm < 0.34 ? 0 : s.pArm < 0.62 ? 1 : -1)]].map(([id, f]) => [[...$(id).querySelectorAll('.fasi li')], f, -2]);
+let ultimo = performance.now(), yPrima = 0;
 addEventListener('pointermove', (e) => { if (stage && e.pointerType === 'mouse') { stage.pointer.x = e.clientX / innerWidth * 2 - 1; stage.pointer.y = 1 - e.clientY / innerHeight * 2; } });
-if (stage) { const ro = new ResizeObserver(() => stage.resize()); ro.observe($('scena')); ro.observe(document.body); }
+if (stage) { const ro = new ResizeObserver(() => { stage.resize(); ultimaT = ''; }); ro.observe($('scena')); ro.observe(document.body); }
 function giro(now) {
   requestAnimationFrame(giro);
   lenis?.raf(now);
@@ -231,12 +277,10 @@ function giro(now) {
   // scendendo la testata si toglie di mezzo, risalendo torna
   if (Math.abs(scrollY - yPrima) > 6) { tone.classList.toggle('via', scrollY > yPrima && scrollY > 120); yPrima = scrollY; }
   if (!stage) return;
-  // finché nessuno tocca la lama, si muove da sola per farsi notare
-  if (stage.mode === 'lama' && !lamaMossa && !reduced) { t0 += dt; $('prof').value = 50 - Math.cos(t0 * 0.55) * 42; lama(); }
   stage.update(dt, scrollY);
   if (stage.visible) stage.adapt(crudo);
-  quota();
-  const c = stage.nascita, f = c < 0.27 ? 0 : c < 0.54 ? 1 : 2;
-  if (f !== fase) { fase = f; fasi.forEach((x, i) => x.classList.toggle('on', i === f)); }
+  quota(); tavola();
+  document.documentElement.style.setProperty('--velo', stage.pArm < 0.36 ? 1 : 0);
+  for (const g of gruppi) { const f = g[1](stage); if (f !== g[2]) { g[2] = f; g[0].forEach((x, i) => x.classList.toggle('on', i === f)); } }
 }
 requestAnimationFrame(giro);
