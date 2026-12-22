@@ -17,6 +17,8 @@ Si scaricano da `https://www.pexels.com/download/video/<numero>/`, poi un fotogr
 
 1. `lettere.py o|v NOME` fa le lettere 3D trasparenti che esplodono e tornano sul mobile; `lettere.py o|v NOME fermo` fa il nome posato in alta risoluzione.
 2. `sprite.py <public/film> <src/nome.json>` prepara il nome che reagisce al tocco (`src/nome.js`).
-3. `spot.py` monta il video da vedere; `sito.py` fa i file per il sito (andata, ritorno, fotogrammi per lo scorrimento).
+3. `film3.py o|v film 11` fa il finale con i mobili di `mobili.py`; `film3.py o|v cassetti 14` + `cuci.py` rifà i cassetti che escono ad ante aperte; `tinta.py` corregge la tinta di tutte le immagini.
+4. `film3.py` con `fermi` e `dettagli` fa le foto dei mobili nei vari legni; `disegno.py`, `dis2.py` e `ritocco.py` fanno disegno e foto del confronto.
+5. `spot.py` monta il video da vedere; `sito.py` fa i file per il sito (andata, ritorno, fotogrammi per lo scorrimento).
 
 Per un'altra falegnameria basta cambiare NOME. `tempi.py` dà il ritmo del finale; `young.ttf` (Young Serif, licenza OFL) è il carattere.

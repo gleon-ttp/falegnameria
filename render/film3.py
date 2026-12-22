@@ -41,3 +41,17 @@ if __name__=='__main__':
                     if os.path.exists(P+n): continue
                     if d: dettaglio(k,d)
                     fai(n)
+    if mode=='cassetti':     # rifà solo la zona dei cassetti: escono quando le ante sono aperte, non prima
+        d=f'hdn{A}c/'; os.makedirs(P+d,exist_ok=True); render(sc,W,Hp,int(sys.argv[3])); c.use_light_tree=False; c.max_bounces=4; c.diffuse_bounces=3; c.glossy_bounces=2; c.adaptive_threshold=.05
+        from bpy_extras.object_utils import world_to_camera_view as wc
+        CS=sorted([o for o in bpy.data.objects if o.name.startswith('cassetto') and o.parent and o.parent.name=='armadio'],key=lambda o:o.location.z); assert len(CS)==2 and abs(CS[1].location.y+.158)<.002,[(o.name,tuple(o.location)) for o in CS]
+        bx=json.load(open(d+'box.json')) if os.path.exists(d+'box.json') else {}
+        for x in [int(a) for a in sys.argv[4:]] or sorted([*range(5000,5700,50),*range(5700,5900,25),*range(5900,7301,50)]):
+            imposta(x/100); an=quadro(x/100)[8]; u=sm((x/100-65.5)/(72.6-65.5)); print(x,round(math.degrees(an),1),round(u,3),flush=True)
+            if u>.9995: continue
+            CS[0].location.y=.012+.06*(1-u); CS[1].location.y=.012+.06*(1-u)-.17*u; bpy.context.view_layer.update()
+            v=[wc(sc,cam,Vector((X,Y,Z))) for X in (-.02,1.18) for Y in (FA-.62,FA+.1) for Z in (-.0,.72)]; r=sc.render
+            q=[max(0,min(a.x for a in v)-.012),max(0,min(a.y for a in v)-.012),min(1,max(a.x for a in v)+.012),min(1,max(a.y for a in v)+.012)]
+            r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_min_y,r.border_max_x,r.border_max_y=q; bx[str(x)]=[round(q[0]*W),round((1-q[3])*Hp),round(q[2]*W),round((1-q[1])*Hp)]
+            if not os.path.exists(P+d+f'p{x:04d}.png'): fai(d+f'p{x:04d}.png')
+            json.dump(bx,open(d+'box.json','w'))

@@ -8,7 +8,7 @@ C='riprese/'
 def rd(f,m=1):
     a=cv2.imread(f,m); return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA if a.shape[1]>=W else cv2.INTER_CUBIC)
 F={int(f[-8:-4]):f for f in glob.glob(src+'/p*.png')}; K=sorted(F)
-FN={int(f[-8:-4]):f for f in glob.glob(f'hdn{A}2/p*.png')}; KN=sorted(FN); im=lru_cache(24)(lambda k: rd(F[k])); imn=lru_cache(24)(lambda k: rd(FN[k]))   # FN: finale con i mobili nuovi; mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)
+FN={int(f[-8:-4]):f for f in glob.glob(f'hdn{A}2/p*.png')}; KN=sorted(FN); im=lru_cache(24)(lambda k: rd(F[k])); imn=lru_cache(24)(lambda k: rd(FN[k])); mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)   # FN: finale con i mobili nuovi
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 @lru_cache(12)
 def flusso(ch,a,b):
