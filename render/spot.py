@@ -3,9 +3,10 @@ import sys,cv2,glob,subprocess,numpy as np
 from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
 A,src,dst=sys.argv[1:4]; SC=float(sys.argv[4]) if len(sys.argv)>4 else 1; crf=sys.argv[5] if len(sys.argv)>5 else '20'
-W,H=(1600,900) if A=='o' else (900,1800); W,H=int(W*SC)//2*2,int(H*SC)//2*2
-C='riprese/'   # cartelle q_<nome>/ con i fotogrammi delle riprese
-rd=lambda f,m=1: cv2.resize(cv2.imread(f,m),(W,H),interpolation=cv2.INTER_AREA)
+W,H=(1920,1080) if A=='o' else (1080,2160); W,H=int(W*SC)//2*2,int(H*SC)//2*2
+C='riprese/'
+def rd(f,m=1):
+    a=cv2.imread(f,m); return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA if a.shape[1]>=W else cv2.INTER_CUBIC)
 F={int(f[-8:-4]):f for f in glob.glob(src+'/p*.png')}; K=sorted(F)
 im=lru_cache(24)(lambda k: rd(F[k])); mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
@@ -90,18 +91,18 @@ def dolce(x0,x1,n,v0,v1):   # da x0 a x1 in n fotogrammi, velocità iniziale e f
     t=np.linspace(0,1,n+1); m0,m1=v0*n,v1*n; return ((2*t**3-3*t**2+1)*x0+(t**3-2*t**2+t)*m0+(-2*t**3+3*t**2)*x1+(t**3-t**2)*m1)
 S=[('f',x) for x in dolce(0,20,58,0,.62)[:-1]]
 for j in range(3): S+=[(j,i) for i in range(Q)]
-from tempi import FINE,STACCO,POSA
+from tempi import FINE,RITORNO,PASSO,VOLO
 S+=[('n',i) for i in range(len(FINE))]
 def corr(b):
     "tinta del noce, come tinta.py"
     x=cv2.cvtColor((b/255).astype(np.float32),cv2.COLOR_BGR2HSV); h=np.where(x[...,0]>180,x[...,0]-360,x[...,0]); d=np.clip(24-h,0,24)*np.clip((h+60)/25,0,1); f=np.clip(x[...,1]/.12,0,1)
-    x[...,0]=(h+d*.85*f)%360; x[...,1]=np.clip(x[...,1]*(1+.028*d*f)*1.12,0,1); x[...,2]*=.86; return cv2.cvtColor(x,cv2.COLOR_HSV2BGR)*255
+    x[...,0]=(h+d*.85*f)%360; x[...,1]=np.clip(x[...,1]*(1+.028*d*f),0,1); return cv2.cvtColor(x,cv2.COLOR_HSV2BGR)*255
 def finale(i):
     I=film(float(FINE[i])).astype(np.float32); L=cv2.imread(f'nm{A}/n{i:03d}.png',-1)
     if L is None or not L[...,3].any(): return I
-    L=cv2.resize(L,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); a=L[...,3]/255; s=np.clip((i-STACCO)/(POSA-STACCO),0,1)
+    L=cv2.resize(L,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); a=L[...,3]/255; s=np.clip((i-RITORNO-10)/(VOLO+PASSO*6-10),0,1)
     if s>.3:                                         # ombra morbida sulla parete quando il nome si avvicina al mobile
-        d=W*.006 if A=='o' else W*.008; o=cv2.warpAffine(a,np.float32([[1,0,d*1.3],[0,1,d]]),(W,H)); o=cv2.GaussianBlur(o,(0,0),d*(2.6-1.6*s)); I*=(1-.34*((s-.3)/.7)*o*(1-a))[...,None]
+        d=W*.006 if A=='o' else W*.008; o=cv2.warpAffine(a,np.float32([[1,0,d*1.3],[0,1,d]]),(W,H)); o=cv2.GaussianBlur(o,(0,0),d*(2.6-1.6*s)); o[np.where((a>.5).any(1))[0].max()-1:]*=1-s; I*=(1-.34*((s-.3)/.7)*o*(1-a))[...,None]
     return I*(1-a[...,None])+corr(L[...,:3])*a[...,None]
 def quadro(s): return np.clip(film(s[1]) if s[0]=='f' else finale(s[1]) if s[0]=='n' else tappa(*s),0,255).astype(np.uint8)
 if __name__=='__main__':

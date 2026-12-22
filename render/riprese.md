@@ -15,4 +15,8 @@ Si scaricano da `https://www.pexels.com/download/video/<numero>/`, poi un fotogr
 
 ## Il nome in legno
 
-`lettere.py o|v NOME` fa le lettere 3D (trasparenti) per l'ultimo passaggio, `spot.py` le monta. Per un'altra falegnameria basta cambiare NOME. `tempi.py` dà il ritmo del finale; `archivo.ttf` è il carattere del sito (wght 700, wdth 108). In `prova/nome-*.png` c'è il nome fermo sull'armadio, da mettere sulle foto dei legni quando il video va sul sito.
+1. `lettere.py o|v NOME` fa le lettere 3D trasparenti che esplodono e tornano sul mobile; `lettere.py o|v NOME fermo` fa il nome posato in alta risoluzione.
+2. `sprite.py <public/film> <src/nome.json>` prepara il nome che reagisce al tocco (`src/nome.js`).
+3. `spot.py` monta il video da vedere; `sito.py` fa i file per il sito (andata, ritorno, fotogrammi per lo scorrimento).
+
+Per un'altra falegnameria basta cambiare NOME. `tempi.py` dà il ritmo del finale; `young.ttf` (Young Serif, licenza OFL) è il carattere.
