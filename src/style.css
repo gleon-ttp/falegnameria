@@ -122,6 +122,7 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
 }
 @media(min-aspect-ratio:17/20) and (max-height:620px){#pannello{padding:18px 22px;gap:12px}#legni i{height:44px}#pannello h2{font-size:26px}}
 @media(min-aspect-ratio:17/20) and (max-height:480px){
+ .due{gap:8px}.due .btn,.due .linea{padding-inline:12px;font-size:14px;white-space:nowrap}.due .linea svg{display:none}
  #inizio{padding:68px var(--g) 20px}#inizio h1{font-size:36px}.sotto{max-width:15em;gap:12px}.sotto p{font-size:16px}
  #testata[data-tone=carta] .btn{visibility:hidden}  /* coprirebbe il titolo del pannello, che ha già il suo pulsante */
  #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
@@ -138,3 +139,6 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
 @media(max-aspect-ratio:17/20){.tocco .aperto #rivedi{top:72px;bottom:auto}}
 .tocco .corre #salta{display:block;position:absolute;right:var(--g);bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#film{height:320vh}}
+@media(max-width:345px){.due .linea svg{display:none}#legni label{font-size:11px}#testata .btn{padding-inline:12px;font-size:14px}}
+@media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:860px){#vtesto{display:none}}
+@media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:720px){#lnota{display:none}#pannello{padding:12px 14px;width:37vw}#pannello h2{font-size:21px}#legni label{font-size:11px;letter-spacing:-.02em}.due .btn,.due .linea,#pannello .due .btn{padding-inline:8px;font-size:13px}}
