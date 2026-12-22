@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Ballico mobili Zanè</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ballico, mobili per la casa a Zanè (Vicenza): armadi e comodini in legno su misura. Scegli il legno e chiedi un preventivo.">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23231a13'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='15' cy='17' r='11'/%3E%3Ccircle cx='14' cy='17.500' r='6.500'/%3E%3Ccircle cx='13.500' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DLX-W_3n.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-LWm_Bs6C.css">
+</head>
+<body>
+<a class="skip" href="#mobile">Vai ai mobili</a>
+
+<header id="testata" data-tone="chiaro">
+  <a class="logo" href="#film"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="15" cy="17" r="8.500"/><circle cx="14" cy="17.500" r="3"/></g></svg><span data-ditta="nome">Ballico</span></a>
+  <nav aria-label="Principale">
+    <a href="#mobile">I mobili</a><a href="#stanze">La casa</a><a href="#metodo">Il metodo</a>
+  </nav>
+  <a class="btn small" href="#contatti">Chiedi un preventivo</a>
+</header>
+
+<main>
+<section id="film" data-tone="chiaro">
+  <div class="fisso">
+    <canvas id="scena" role="img" aria-label="Un blocco di tavole piallate in cinque legni si apre, ci si passa in mezzo e si vedono taglio, levigatura e finitura, poi il nome Ballico in lettere di legno si posa su un armadio"></canvas>
+    <div id="foto" aria-hidden="true"></div>
+    <div class="velo"></div>
+    <div class="didascalia" id="inizio">
+      <h1>Mobili su misura, costruiti a Zanè</h1>
+      <div class="sotto"><p>Armadi e comodini in legno, disegnati per la stanza in cui vivranno.</p><a class="btn" href="#mobile">Guarda i mobili</a></div>
+    </div>
+    <form id="pannello" aria-label="Scegli mobile e legno" inert>
+      <h2 id="titolo" aria-live="polite"></h2>
+      <p id="nota"></p>
+      <fieldset class="tipi" aria-label="Mobile"><div id="tipi"></div></fieldset>
+      <fieldset class="legni"><legend>Legno</legend><div id="legni"></div><p id="lnota" aria-live="polite"></p></fieldset>
+      <a class="btn" id="chiedi" href="#contatti">Chiedi il preventivo</a>
+    </form>
+  </div>
+  <div id="mobile"></div>
+</section>
+
+<section id="stanze" data-tone="chiaro">
+  <div id="assi" role="img" aria-label="Cucina"></div>
+  <div class="in">
+    <h2>Una stanza alla volta</h2>
+    <div id="elenco" role="group" aria-label="Scegli una stanza"></div>
+    <div class="scheda"><p id="stesto" aria-live="polite"></p><a class="btn" id="slink" href="#contatti">Parliamo della cucina</a></div>
+  </div>
+</section>
+
+<section id="metodo" data-tone="chiaro">
+  <div class="in"><h2>Come lavoriamo insieme</h2>
+    <div class="frecce"><button type="button" id="prima" aria-label="Passo precedente"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" id="dopo" aria-label="Passo successivo"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
+  <div id="metro" tabindex="0" role="region" aria-label="Le fasi del lavoro, scorri in orizzontale"><ol id="passi"></ol></div>
+</section>
+
+<section id="contatti" data-tone="chiaro">
+  <picture class="sfondo"><source media="(max-aspect-ratio:17/20)" srcset="./film/v/000.webp"><img src="./film/o/000.webp" alt="" loading="lazy"></picture>
+  <div class="in">
+    <div class="modulo">
+      <h2>Raccontaci la tua casa</h2>
+      <div id="progetto" hidden><span></span><button type="button" id="togli" aria-label="Togli il mobile dalla richiesta">Togli</button></div>
+      <form id="richiesta" novalidate>
+        <label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" required>
+        <label for="recapito">Email o telefono</label><input id="recapito" name="recapito" required>
+        <label for="messaggio">Che cosa hai in mente</label><textarea id="messaggio" name="messaggio" rows="4"></textarea>
+        <button class="btn" type="submit">Prepara la richiesta</button>
+        <div id="invio" role="status"></div>
+      </form>
+    </div>
+  </div>
+  <footer>
+    <p><strong data-ditta="ragione">Ballico S.r.l.</strong><br><span data-ditta="indirizzo"></span></p>
+    <p><a data-ditta="telefono"></a><br><a data-ditta="email"></a></p>
+    <p class="nb">Telefono, email e fotografie delle stanze (Unsplash) sono provvisori. Tavole, armadio e comodino sono immagini di sintesi.</p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

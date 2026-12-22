@@ -23,8 +23,6 @@ export class Nome {
       const [x, y] = qui(e), dt = Math.max(8, e.timeStamp - ut) / 1000; const f = dt > 0.12 ? 0 : 1;
       this.trascina(x, y, (x - ux) / dt * f, (y - uy) / dt * f); ux = x; uy = y; ut = e.timeStamp;
     });
-    // il dito sul nome muove il nome, non la pagina e non il viaggio
-    for (const t of ['touchstart', 'touchmove']) this.c.addEventListener(t, (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false });
     this.c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.gl = null; });
     this.c.addEventListener('webglcontextrestored', () => { this.avvia(); this.texture(); this.disegna(); });
   }
