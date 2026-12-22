@@ -1,0 +1,83 @@
+"""Il viaggio con le tre lavorazioni tra le tavole. uso: spot.py o|v <png film> <uscita.mp4> [scala] [crf]"""
+import sys,cv2,glob,subprocess,numpy as np
+from functools import lru_cache
+from concurrent.futures import ThreadPoolExecutor
+A,src,dst=sys.argv[1:4]; SC=float(sys.argv[4]) if len(sys.argv)>4 else 1; crf=sys.argv[5] if len(sys.argv)>5 else '20'
+W,H=(1600,900) if A=='o' else (900,1800); W,H=int(W*SC)//2*2,int(H*SC)//2*2
+C='riprese/'   # cartelle q_<nome>/ con i fotogrammi delle riprese
+rd=lambda f,m=1: cv2.resize(cv2.imread(f,m),(W,H),interpolation=cv2.INTER_AREA)
+F={int(f[-8:-4]):f for f in glob.glob(src+'/p*.png')}; K=sorted(F)
+im=lru_cache(24)(lambda k: rd(F[k])); mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+@lru_cache(12)
+def flusso(ch,a,b):
+    g=lambda k:cv2.cvtColor(im(k) if ch=='f' else clipq(ch,k),6); d=cv2.DISOpticalFlow_create(1); return d.calc(g(a),g(b),None),d.calc(g(b),g(a),None)
+def mezzo(ch,a,b,t):
+    I,J=(im(a),im(b)) if ch=='f' else (clipq(ch,a),clipq(ch,b))
+    t=float(t)
+    if t<.02:return I
+    if t>.98:return J
+    f,g=flusso(ch,a,b); s=lambda I,k,s:cv2.remap(I,xx-s*k[...,0],yy-s*k[...,1],1,borderMode=1)
+    return cv2.addWeighted(s(I,f,t),1-t,s(J,g,1-t),t,0)
+def film(x):
+    i=int(np.clip(np.searchsorted(K,x*100+1e-6,'right')-1,0,len(K)-2)); return mezzo('f',K[i],K[i+1],(x*100-K[i])/(K[i+1]-K[i]))
+# riprese: cartella, primo fotogramma, velocità (fotogrammi sorgente per fotogramma video), centro del taglio, guadagno BGR, zoom iniziale/finale
+CL=[('lama',8,1.0,(.5,.56),1,(.93,1.02,1.07),1.12),('leviga',4,.62,(.52,.60),1.06,(.97,1.02,1.07),1.05),('finitura',14,.8,(.46,.55),1,(.90,1.0,1.10),1.14)] if A=='o' else \
+   [('vlama',6,1.0,(.57,.56),1.55,(.93,1.02,1.07),1.18),('vleviga',4,.62,(.53,.36),1.45,(.92,1.02,1.08),1.08),('vfinitura',6,.8,(.49,.55),1,(.90,1.0,1.10),1.14)]
+def anonima(a):
+    "via l'etichetta della marca dalla levigatrice"
+    h,w=a.shape[:2]; Y,X0,X1=int(h*.24),int(w*.12),int(w*.66); r=a[:Y,X0:X1]; q=cv2.cvtColor(r,cv2.COLOR_BGR2HSV); m=((q[...,2]>95)&(q[...,1]<95)).astype(np.uint8)
+    m=cv2.dilate(m,np.ones((17,17),np.uint8)); k=8; p=cv2.inpaint(cv2.resize(r,None,fx=1/k,fy=1/k,interpolation=3),cv2.resize(m,(r.shape[1]//k if r.shape[1]%k==0 else int(round(r.shape[1]/k)),int(round(r.shape[0]/k))),interpolation=0),6,cv2.INPAINT_TELEA)
+    p=cv2.resize(p,(r.shape[1],r.shape[0]),interpolation=2); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),5)[...,None]; b=a.copy(); b[:Y,X0:X1]=(r*(1-m)+p*m).astype(np.uint8); return b
+@lru_cache(24)
+def clipq(n,k):
+    a=cv2.imread(f'{C}q_{n}/{k:03d}.jpg'); a=anonima(a) if n=='leviga' else a; c=[c for c in CL if c[0]==n][0]; h,w=a.shape[:2]; cw=min(w,h*W/H)/c[4]; ch=cw*H/W
+    x=np.clip(c[3][0]*w-cw/2,0,w-cw); y=np.clip(c[3][1]*h-ch/2,0,h-ch); return cv2.resize(a[int(y):int(y+ch),int(x):int(x+cw)],(W,H),interpolation=cv2.INTER_AREA if cw>W else 2)
+def clip(j,q,Q):
+    n,k0,v,_,_,g,e=CL[j]; q=float(q); z0,z1=1.0,1.16; k=k0+q*v; a=int(k); I=mezzo(n,a,a+1,k-a).astype(np.float32)*np.array(g,np.float32)*e
+    I=255*(1-np.exp(-I/255*1.25))/(1-np.exp(-1.25)); I=128+(I-128)*1.08           # luci morbide e un filo di contrasto, come il resto del film
+    z=z0+(z1-z0)*(q/Q); M=cv2.getRotationMatrix2D((W/2,H/2),0,z); I=cv2.warpAffine(I,M,(W,H),flags=1,borderMode=1)
+    return trucioli(I,j,q,z)
+rng=np.random.default_rng(5); TR=rng.random((230,8))
+def trucioli(I,j,q,z):
+    "segatura e schegge sollevate dalla lama: punti chiari e morbidi, con la scia del loro movimento"
+    if j!=0: return I
+    s=W/1600 if A=='o' else W/900*.85; ox,oy=(W*(.5+.27*z),H*(.5+.115*z)) if A=='o' else (W*(.5-.0*z),H*(.5+.055*z)); L=np.zeros((H,W),np.float32); G=L.copy()
+    for r in TR:
+        t=(q-2-r[0]*50)/60.
+        if not 0<t<.5: continue
+        a=np.pi*(.60+.55*r[1]**1.3); v=(350+1500*r[2]**1.6)*s; p=lambda t:(ox+np.cos(a)*v*t*(1-.7*t),oy-np.sin(a)*v*t*(1-.7*t)+1100*s*t*t)
+        x0,y0=p(t);x1,y1=p(max(0,t-.011)); f=r[3]**4; g=max(1,int(round((2+7*f)*s))); D=G if r[4]>.72 else L
+        cv2.line(D,(int(x0*8),int(y0*8)),(int(x1*8),int(y1*8)),float(.30+.55*r[5])*min(1,(.5-t)*6),g*(3 if D is G else 1),cv2.LINE_AA,3)
+    L=cv2.GaussianBlur(L,(0,0),.9*s+.2)+.6*cv2.GaussianBlur(G,(0,0),4.5*s); P=cv2.GaussianBlur(L,(0,0),38*s)*1.5
+    k=np.clip(L*.9+P*.45,0,.9)[...,None]; return I*(1-k)+np.array([150,190,214],np.float32)*k
+def componi(T,a,B,luce=1.):
+    "tavole davanti, ripresa dietro, con l'ombra che le tavole fanno sulla ripresa"
+    o=cv2.GaussianBlur(cv2.resize(a,(W//8,H//8),interpolation=3),(0,0),W/8*.05); o=cv2.resize(o,(W,H))[...,None]
+    return T*a[...,None]+B*(1-a[...,None])*(1-.62*o)*luce
+OP,TE,CH=34,12,9; Q=OP+TE+CH
+def tappa(j,i):
+    B=clip(j,i,Q)
+    if i<OP: x=2000+100*i; return componi(film(x/100).astype(np.float32),mk(x),B,.55+.45*min(1,i/18))
+    if i<OP+TE: return B
+    # due metà del blocco si richiudono: entrano dai lati accelerando, con la scia
+    u=(i-OP-TE+1)/CH; T=im(2000).astype(np.float32); a=np.zeros((H,W),np.float32); R=np.zeros_like(T); ns=18
+    for s in range(ns):
+        w=max(0,u-(s/ns)*.5/CH); d=int(round((1-w**1.7)*W/2)); h=W//2
+        if d<h: R[:,:h-d]+=T[:,d:h]; a[:,:h-d]+=1; R[:,h+d:]+=T[:,h:W-d]; a[:,h+d:]+=1
+    q=a>0; R[q]/=a[q][:,None]; return componi(R,a/ns,B,1-.25*u)
+def dolce(x0,x1,n,v0,v1):   # da x0 a x1 in n fotogrammi, velocità iniziale e finale date
+    t=np.linspace(0,1,n+1); m0,m1=v0*n,v1*n; return ((2*t**3-3*t**2+1)*x0+(t**3-2*t**2+t)*m0+(-2*t**3+3*t**2)*x1+(t**3-t**2)*m1)
+S=[('f',x) for x in dolce(0,20,58,0,.62)[:-1]]
+for j in range(3): S+=[(j,i) for i in range(Q)]
+S+=[('f',x) for x in np.arange(20,26,.5)]+[('f',x) for x in np.arange(26,52,.75)]+[('f',x) for x in dolce(52.25,73,82,.5,0)]
+def quadro(s): return np.clip(film(s[1]) if s[0]=='f' else tappa(*s),0,255).astype(np.uint8)
+if __name__=='__main__':
+    print(len(S),'fotogrammi',len(S)/60,'s'); cv2.setNumThreads(1)
+    if dst.endswith('.jpg'):
+        n=[int(x) for x in np.linspace(*map(int,sys.argv[6].split(',')))]; I=[quadro(S[i]) for i in n]; k=4 if A=='o' else 8; I+= [I[0]*0]*(-len(I)%k); cv2.imwrite(dst,cv2.vconcat([cv2.hconcat(I[i:i+k]) for i in range(0,len(I),k)])); sys.exit()
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','60','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','medium','-crf',crf,'-movflags','+faststart',dst],stdin=subprocess.PIPE)
+    with ThreadPoolExecutor(4) as e:
+        for k in range(0,len(S),16):
+            for q in e.map(quadro,S[k:k+16]): p.stdin.write(q.tobytes())
+    p.stdin.close(); assert p.wait()==0
