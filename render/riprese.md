@@ -12,3 +12,7 @@ Si scaricano da `https://www.pexels.com/download/video/<numero>/`, poi un fotogr
 | vfinitura | 41120505 | 0.75 | 2.9 | 3840 |
 
 `maschere.py` fa le sagome delle tavole (posizioni 2000-5600, passo 100), `spot.py` monta il video. In `prova/` c'è il montaggio da approvare: non è ancora sul sito.
+
+## Il nome in legno
+
+`lettere.py o|v NOME` fa le lettere 3D (trasparenti) per l'ultimo passaggio, `spot.py` le monta. Per un'altra falegnameria basta cambiare NOME. `tempi.py` dà il ritmo del finale; `archivo.ttf` è il carattere del sito (wght 700, wdth 108). In `prova/nome-*.png` c'è il nome fermo sull'armadio, da mettere sulle foto dei legni quando il video va sul sito.
