@@ -8,20 +8,24 @@ C='riprese/'
 def rd(f,m=1):
     a=cv2.imread(f,m); return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA if a.shape[1]>=W else cv2.INTER_CUBIC)
 F={int(f[-8:-4]):f for f in glob.glob(src+'/p*.png')}; K=sorted(F)
-im=lru_cache(24)(lambda k: rd(F[k])); mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)
+FN={int(f[-8:-4]):f for f in glob.glob(f'hdn{A}2/p*.png')}; KN=sorted(FN); im=lru_cache(24)(lambda k: rd(F[k])); imn=lru_cache(24)(lambda k: rd(FN[k]))   # FN: finale con i mobili nuovi; mk=lru_cache(40)(lambda p: rd(f'mk{A}/m{p:04d}.png',-1)[...,3].astype(np.float32)/255)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 @lru_cache(12)
 def flusso(ch,a,b):
-    g=lambda k:cv2.cvtColor(im(k) if ch=='f' else clipq(ch,k),6); d=cv2.DISOpticalFlow_create(1); return d.calc(g(a),g(b),None),d.calc(g(b),g(a),None)
+    g=lambda k:cv2.cvtColor(im(k) if ch=='f' else imn(k) if ch=='N' else clipq(ch,k),6); d=cv2.DISOpticalFlow_create(1); return d.calc(g(a),g(b),None),d.calc(g(b),g(a),None)
 def mezzo(ch,a,b,t):
-    I,J=(im(a),im(b)) if ch=='f' else (clipq(ch,a),clipq(ch,b))
+    I,J=(im(a),im(b)) if ch=='f' else (imn(a),imn(b)) if ch=='N' else (clipq(ch,a),clipq(ch,b))
     t=float(t)
     if t<.02:return I
     if t>.98:return J
     f,g=flusso(ch,a,b); s=lambda I,k,s:cv2.remap(I,xx-s*k[...,0],yy-s*k[...,1],1,borderMode=1)
     return cv2.addWeighted(s(I,f,t),1-t,s(J,g,1-t),t,0)
 def film(x):
-    i=int(np.clip(np.searchsorted(K,x*100+1e-6,'right')-1,0,len(K)-2)); return mezzo('f',K[i],K[i+1],(x*100-K[i])/(K[i+1]-K[i]))
+    def da(ch,K):
+        i=int(np.clip(np.searchsorted(K,x*100+1e-6,'right')-1,0,len(K)-2)); return mezzo(ch,K[i],K[i+1],(x*100-K[i])/(K[i+1]-K[i]))
+    if x<=50 or not KN: return da('f',K)
+    if x>=52.5: return da('N',KN)
+    t=(x-50)/2.5; t=t*t*(3-2*t); return cv2.addWeighted(da('f',K),1-t,da('N',KN),t,0)     # lo scambio avviene dietro le lettere che esplodono
 # riprese: cartella, primo fotogramma, velocità (fotogrammi sorgente per fotogramma video), centro del taglio, guadagno BGR, zoom iniziale/finale
 CL=[('lama',8,1.0,(.5,.56),1,(.93,1.02,1.07),1.12),('leviga',4,.62,(.52,.60),1.06,(.97,1.02,1.07),1.05),('finitura',14,.8,(.46,.55),1,(.90,1.0,1.10),1.14)] if A=='o' else \
    [('vlama',6,1.0,(.57,.56),1.55,(.93,1.02,1.07),1.18),('vleviga',4,.62,(.53,.36),1.45,(.92,1.02,1.08),1.08),('vfinitura',6,.8,(.555,.55),1,(.90,1.0,1.10),1.14)]
@@ -98,7 +102,7 @@ def corr(b):
     x=cv2.cvtColor((b/255).astype(np.float32),cv2.COLOR_BGR2HSV); h=np.where(x[...,0]>180,x[...,0]-360,x[...,0]); d=np.clip(24-h,0,24)*np.clip((h+60)/25,0,1); f=np.clip(x[...,1]/.12,0,1)
     x[...,0]=(h+d*.85*f)%360; x[...,1]=np.clip(x[...,1]*(1+.028*d*f),0,1); return cv2.cvtColor(x,cv2.COLOR_HSV2BGR)*255
 def finale(i):
-    I=film(float(FINE[i])).astype(np.float32); L=cv2.imread(f'nm{A}/n{i:03d}.png',-1)
+    I=film(float(FINE[i])).astype(np.float32); L=cv2.imread(f"{'nn' if i>=RITORNO else 'nm'}{A}/n{i:03d}.png",-1)
     if L is None or not L[...,3].any(): return I
     L=cv2.resize(L,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); a=L[...,3]/255; s=np.clip((i-RITORNO-10)/(VOLO+PASSO*6-10),0,1)
     if s>.3:                                         # ombra morbida sulla parete quando il nome si avvicina al mobile

@@ -3,6 +3,8 @@ import { DITTA } from './config.js';
 import { Film } from './film.js';
 import { Viaggio } from './viaggio.js';
 import { Nome } from './nome.js';
+import { Vicino } from './vicino.js';
+import { fasi } from './fasi.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -31,11 +33,11 @@ document.addEventListener('click', (e) => {
 const radice = document.documentElement, sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
 const nome = new Nome($('foto'), base, reduced); let invitato = false;
 function posaNome() {
-  const r = $('foto').getBoundingClientRect(); nome.misura(film.lato, r.width, r.height); nome.mostra(aperto && stato.id === 'armadio');
-  if (nome.attivo && !invitato) { invitato = true; setTimeout(() => nome.invito(), 700); }
+  const r = $('foto').getBoundingClientRect(), si = aperto && !vicino.aperto; nome.misura(film.lato, r.width, r.height); nome.mostra(si && stato.id === 'armadio'); vicino.segna(si);
+  if (nome.attivo && !invitato) { invitato = true; nome.chiama(); }
 }
 const film = tocco
-  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; nome.mostra(false); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } })
+  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } })
   : new Film($('scena'), base);
 const tra = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 let corso = 0, aperto = false;
@@ -83,24 +85,25 @@ $('pannello').addEventListener('pointerover', (e) => { const i = e.target.closes
 $('pannello').addEventListener('submit', (e) => e.preventDefault());
 $('chiedi').addEventListener('click', () => { stato.scelto = true; progetto(); });
 mostra();
+const vicino = new Vicino({ base, stato, sigla: () => MOBILI[stato.id].sigla, lato: () => film.lato, legni: Object.entries(LEGNI).map(([k, e]) => [k, e[0]]), scegli(k) { const i = $(`legno-${k}`); i.checked = true; i.dispatchEvent(new Event('input', { bubbles: true })); }, cambia(si) { if (si) lenis?.stop(); else lenis?.start(); posaNome(); } });
 if (tocco) sezFilm.addEventListener('touchstart', () => foto(), { once: true, passive: true });
 
 /* ---------- le stanze ---------- */
 const STANZE = [
-  ['cucina', 'Cucina', 'Ante, colonne, piani e isola pensati intorno a come cucini, non a un modulo da sessanta.', 'Parliamo della cucina'],
-  ['pranzo', 'Pranzo', 'Il tavolo giusto è lungo quanto la tua domenica: lo facciamo al centimetro.', 'Parliamo del tavolo'],
-  ['soggiorno', 'Soggiorno', 'Librerie a tutta parete che seguono nicchie, travi e soffitti storti.', 'Parliamo del soggiorno'],
-  ['camera', 'Camera', 'Letti, comodini e armadi nello stesso legno, anche sotto un tetto inclinato.', 'Parliamo della camera'],
-  ['studio', 'Studio', 'Scrivanie con la misura delle tue braccia e il passaggio dei cavi già risolto.', 'Parliamo dello studio'],
+  ['cucina', 'Cucina', 'Ante, colonne, piani e isola pensati intorno a come cucini, non a un modulo da sessanta.'],
+  ['pranzo', 'Pranzo', 'Il tavolo giusto è lungo quanto la tua domenica: lo facciamo al centimetro.'],
+  ['soggiorno', 'Soggiorno', 'Librerie a tutta parete che seguono nicchie, travi e soffitti storti.'],
+  ['camera', 'Camera', 'Letti, comodini e armadi nello stesso legno, anche sotto un tetto inclinato.'],
+  ['studio', 'Studio', 'Scrivanie con la misura delle tue braccia e il passaggio dei cavi già risolto.'],
 ];
 const assi = $('assi'), scatto = (k) => `${import.meta.env.BASE_URL}foto/${k}.webp`;
 assi.innerHTML = Array.from({ length: 8 }, (_, i) => `<div style="--i:${i}"></div>`).join('');
 let stanza = -1;
 async function apri(i) {
   if (i === stanza) return; stanza = i;
-  const [k, nome, testo, invita] = STANZE[i];
+  const [k, nome, testo] = STANZE[i];
   [...$('elenco').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  assi.setAttribute('aria-label', `${nome}, immagine di esempio`); $('stesto').textContent = testo; $('slink').textContent = invita;
+  assi.setAttribute('aria-label', `${nome}, immagine di esempio`); $('stesto').textContent = testo;
   const im = new Image(); im.src = scatto(k); await im.decode().catch(() => {});
   if (stanza !== i) return;
   [...assi.children].forEach((d, j) => {
@@ -110,40 +113,21 @@ async function apri(i) {
 }
 $('elenco').innerHTML = STANZE.map(([, n]) => `<button type="button">${n}</button>`).join('');
 [...$('elenco').children].forEach((b, i) => {
-  b.addEventListener('click', () => apri(i));
-  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') apri(i); });
+  b.addEventListener('click', () => { stato.stanza = STANZE[i][1]; apri(i); progetto(); });
 });
 apri(0);
-$('slink').addEventListener('click', () => { const m = $('messaggio'); if (!m.value.trim() || m.dataset.auto === m.value) m.value = m.dataset.auto = `Vorrei parlare di: ${STANZE[stanza][1].toLowerCase()}. `; });
-
-/* ---------- il metodo ---------- */
-const PASSI = [
-  ['Ci sentiamo', 'Ci dici che cosa ti serve e per quale stanza. Bastano due foto e le misure a spanne.'],
-  ['Misuriamo', 'Veniamo a casa tua con il metro, guardiamo la luce, i muri e che cosa c’è già.'],
-  ['Disegniamo', 'Ricevi il disegno con le misure, i campioni di legno da toccare e il preventivo.'],
-  ['Costruiamo', 'Le macchine tagliano e forano sulle misure del disegno. Il montaggio di prova si fa in officina.'],
-  ['Montiamo', 'Portiamo e montiamo noi. Alla fine puliamo e ti spieghiamo come curare il legno.'],
-];
-$('passi').innerHTML = PASSI.map(([t, d], i) => `<li><b aria-hidden="true">${i + 1}</b><h3>${t}</h3><p>${d}</p></li>`).join('');
-const metro = $('metro'), passo = (s) => metro.scrollBy({ left: s * $('passi').firstChild.offsetWidth, behavior: reduced ? 'auto' : 'smooth' });
-$('prima').addEventListener('click', () => passo(-1)); $('dopo').addEventListener('click', () => passo(1));
-{
-  let x = null;
-  metro.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { x = e.clientX; metro.classList.add('tira-metro'); metro.setPointerCapture(e.pointerId); } });
-  metro.addEventListener('pointermove', (e) => { if (x !== null) { metro.scrollLeft -= e.clientX - x; x = e.clientX; } });
-  for (const t of ['pointerup', 'pointercancel']) metro.addEventListener(t, () => { x = null; metro.classList.remove('tira-metro'); });
-}
+fasi(reduced);
 
 /* ---------- la richiesta ---------- */
-function progetto() { const p = $('progetto'); p.hidden = !stato.scelto; p.firstElementChild.textContent = frase(); }
-$('togli').addEventListener('click', () => { stato.scelto = false; progetto(); $('nome').focus(); });
+function progetto() { const p = $('progetto'); p.hidden = !stato.scelto && !stato.stanza; p.firstElementChild.textContent = [stato.scelto && frase(), stato.stanza].filter(Boolean).join(', '); }
+$('togli').addEventListener('click', () => { stato.scelto = false; stato.stanza = ''; progetto(); $('nome').focus(); });
 $('richiesta').addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
 $('richiesta').addEventListener('submit', (e) => {
   e.preventDefault();
   const vuoti = ['nome', 'recapito'].map($).filter((i) => { const v = !i.value.trim(); i.toggleAttribute('aria-invalid', v); if (v) i.setAttribute('aria-invalid', 'true'); return v; });
   const out = $('invio'); out.replaceChildren();
   if (vuoti.length) { out.textContent = 'Ci servono il tuo nome e un recapito per risponderti.'; vuoti[0].focus(); return; }
-  const testo = [`Nome: ${$('nome').value.trim()}`, `Recapito: ${$('recapito').value.trim()}`, stato.scelto && `Mobile: ${frase()}`, $('messaggio').value.trim()].filter(Boolean).join('\n');
+  const testo = [`Nome: ${$('nome').value.trim()}`, `Recapito: ${$('recapito').value.trim()}`, stato.scelto && `Mobile: ${frase()}`, stato.stanza && `Stanza: ${stato.stanza}`, $('messaggio').value.trim()].filter(Boolean).join('\n');
   const p = document.createElement('p'), pre = document.createElement('pre'), b = document.createElement('button'), a = document.createElement('a');
   a.className = 'btn'; a.href = `mailto:${DITTA.email}?subject=${encodeURIComponent('Richiesta di preventivo')}&body=${encodeURIComponent(testo)}`; a.textContent = 'Apri nella tua email'; a.style.margin = '0 12px 0 0';
   p.textContent = `La richiesta è pronta, manca solo l’invio: aprila nella tua email oppure copiala e scrivi a ${DITTA.email}.`;
@@ -154,15 +138,15 @@ $('richiesta').addEventListener('submit', (e) => {
 });
 
 /* ---------- ciclo ---------- */
-const testata = $('testata');
+const testata = $('testata'), su = (el) => { const q = el.getBoundingClientRect(); return q.top <= 40 && q.bottom > 60; };
 let ultimo = performance.now(), yPrima = 0;
-addEventListener('resize', () => { film.misura(); if (aperto) foto(); posaNome(); });
+addEventListener('resize', () => { film.misura(); if (aperto) foto(); if (vicino.aperto) vicino.stendi(); posaNome(); });
 function giro(now) {
   requestAnimationFrame(giro);
   lenis?.raf(now);
   const dt = Math.min(0.1, (now - ultimo) / 1000); ultimo = now;
   if (Math.abs(scrollY - yPrima) > 6) { testata.classList.toggle('via', scrollY > yPrima && scrollY > 120); yPrima = scrollY; }
-  testata.dataset.tone = aperto && sezFilm.getBoundingClientRect().bottom > 60 ? 'carta' : 'chiaro';
+  testata.dataset.tone = (aperto && sezFilm.getBoundingClientRect().bottom > 60) || su($('metodo')) ? 'carta' : 'chiaro';
   if (!tocco) racconta(dt);
 }
 requestAnimationFrame(giro);

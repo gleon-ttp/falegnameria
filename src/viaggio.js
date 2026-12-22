@@ -16,14 +16,14 @@ export class Viaggio {
     w.addEventListener('ended', () => this.daCapo());
     this.misura();
     // finché il viaggio non è finito, sul primo schermo il dito fa partire il video invece di scorrere
-    let y = null, x = 0, tira = 40, inCima = false, preso = false;   // preso: questo gesto comanda il video, la pagina non si muove
-    sezione.addEventListener('touchstart', (e) => { y = e.touches.length === 1 ? e.touches[0].clientY : null; x = e.touches[0].clientX; tira = e.target.closest?.('#nome-legno') ? 110 : 40; inCima = scrollY <= 0; preso = false; }, { passive: true });
+    let y = null, x = 0, inCima = false, preso = false;   // preso: questo gesto comanda il video, la pagina non si muove
+    sezione.addEventListener('touchstart', (e) => { y = e.touches.length === 1 ? e.touches[0].clientY : null; x = e.touches[0].clientX; inCima = scrollY <= 0; preso = false; }, { passive: true });
     sezione.addEventListener('touchmove', (e) => {
       if (preso) { if (e.cancelable) e.preventDefault(); return; }
       if (y === null || scrollY > 4) return;
       const su = y - e.touches[0].clientY;
-      // dall'armadio: tirare giù, partendo già dalla cima, riavvolge il viaggio (se si parte dal nome serve un gesto più lungo: lì il dito ci gioca)
-      if (this.stato === 'fine') { if (inCima && su < 0) { if (e.cancelable) e.preventDefault(); if (su < -tira && -su > Math.abs(e.touches[0].clientX - x)) { preso = true; this.torna(); } } return; }
+      // dall'armadio: tirare giù, partendo già dalla cima, riavvolge il viaggio
+      if (this.stato === 'fine') { if (inCima && su < 0) { if (e.cancelable) e.preventDefault(); if (su < -40 && -su > Math.abs(e.touches[0].clientX - x)) { preso = true; this.torna(); } } return; }
       if (this.stato === 'torna') { if (e.cancelable) e.preventDefault(); return; }
       if (this.stato === 'corre' || su > 0) { if (e.cancelable) e.preventDefault(); if (su > 12) { preso = true; this.parti(); } }
     }, { passive: false });

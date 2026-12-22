@@ -1,6 +1,6 @@
 """Il nome in lettere di legno separate, con trasparenza, da montare sull'ultimo passaggio.
 uso: lettere.py o|v NOME [ogni quanti] [campioni] [da] [a] [scala%]   |   lettere.py o|v NOME fermo (il nome posato, ad alta risoluzione, per il tocco)"""
-import sys; a0=sys.argv; sys.argv=[a0[0],a0[1],'niente']; exec(open('film.py').read())
+import sys; a0=sys.argv; sys.argv=[a0[0],a0[1],'niente']; exec(open('film3.py').read())
 from tempi import *; NOME=a0[2]; FERMO=len(a0)>3 and a0[3]=='fermo'; num=lambda i,d:int(a0[i]) if len(a0)>i and not FERMO else d
 OGNI,SPP,DA,AA,PC=num(3,1),num(4,20),num(5,0),num(6,N),num(7,100); RW,RH=(1920,1080) if A=='o' else (1080,2160)
 FONT=bpy.data.fonts.load(P+'young.ttf'); PROF,SM=.05,.0075
@@ -41,7 +41,8 @@ for n,loc,sz,e,col in (('finestra',(-1.5,.2,.7),(1.1,1.7),30,(.96,.98,1)),('alto
     l=bpy.data.lights.new(n,'AREA'); l.shape='RECTANGLE'; l.size,l.size_y=sz; l.energy=e; l.color=col; o=bpy.data.objects.new(n,l); sc.collection.objects.link(o); o.visible_camera=False; rig.append((o,loc))
 import mathutils
 morb=lambda t:t*t*t*(t*(6*t-15)+10); cl=lambda t:float(np.clip(t,0,1))
-FIN=np.array([-.55,WY-.62+.02+PROF*k-.012,2.366])
+GR=(1.80/LARG); FIN=np.array([0,WY-.62+.02+PROF*k*GR-.012,2.204])   # sul mobile il nome cresce: largo 1,80 m, centrato
+PORTE=[o for o in sc.objects if o.type=='MESH' and o.parent in pe[2:]]
 def posa(f):
     imposta(FINE[f]); cam.data.dof.use_dof=False; sc.view_settings.exposure=.45; bpy.context.view_layer.update(); C=np.array(cam.location); Rm=cam.matrix_world.to_3x3(); r_,u_,q=(np.array(Rm@Vector(v)) for v in ((1,0,0),(0,1,0),(0,0,-1)))
     hx=18/cam.data.lens if A=='o' else 9/cam.data.lens; hy=hx*RH/RW; yaw=-math.atan2(q[0],q[1])
@@ -49,25 +50,27 @@ def posa(f):
         d=max(.12-C[1],.80)/q[1]; A0=C+q*d+r_*c0[0]+u_*(c0[2]-ALT/2)
         X,Y,D,rx,ry,rz=SPV[j]; h=cl((f-SCOPPIO)/(RITORNO+PASSO*j+8-SCOPPIO)); D2=D*(1.14-.34*h); B0=C+q*D2+r_*(X*hx*D2*(.94+.10*h))+u_*(Y*hy*D2*(.94+.10*h))
         s=cl((f-SCOPPIO-(j%3))/(APERTE-SCOPPIO)); s=1-(1-s)**3.2; s*=min(1,(f-SCOPPIO)/4) if f>SCOPPIO else 0
-        t=cl((f-RITORNO-PASSO*j)/VOLO); g=morb(t)**.8; F0=FIN+c0
+        t=cl((f-RITORNO-PASSO*j)/VOLO); g=morb(t)**.8; F0=FIN+c0*GR
         # verso di noi la distanza si accorcia in proporzione: la crescita sullo schermo resta fluida
         da=np.dot(A0-C,q); dist=math.exp(math.log(da)*(1-s)+math.log(D2)*s); lat=((A0-C)-q*da)/da*(1-s)+((B0-C)-q*D2)/D2*s; p=C+(q+lat)*dist
         if t>0:
             dp=np.dot(p-C,q); df=np.dot(F0-C,q); dm=math.exp(math.log(dp)*(1-g)+math.log(df)*g); la=((p-C)-q*dp)/dp*(1-g)+((F0-C)-q*df)/df*g; p=C+(q+la)*dm; p=p+np.array([0,0,.10])*math.sin(math.pi*g)*g
-        o.location=p; w_=s*(1-g); sp=1+.35*h; o.rotation_euler=mathutils.Euler((math.radians(rx*sp)*w_,math.radians(ry*sp)*w_,math.radians(rz*sp)*w_+yaw*(1-g)))
+        o.location=p; o.scale=(1+(GR-1)*(g if t>0 else 0),)*3; w_=s*(1-g); sp=1+.35*h; o.rotation_euler=mathutils.Euler((math.radians(rx*sp)*w_,math.radians(ry*sp)*w_,math.radians(rz*sp)*w_+yaw*(1-g)))
     M=cam.matrix_world
     for o,l in rig: o.location=M@Vector((l[0],l[2]*.9,-l[1]+.35)); o.rotation_euler=(M@Vector((0,0,-1.0 if f<RITORNO else -3.0))-o.location).to_track_quat('-Z','Y').to_euler()
     m_=cl((f-RITORNO)/50); 
     for (o,l),e in zip(rig,(30,16,11)): o.data.energy=e*(1-.25*m_)
     for o in tav: o.hide_render=f>50
+    for o in PORTE: o.hide_render=f<RITORNO; o.is_holdout=True
 def riquadro(m):
     from bpy_extras.object_utils import world_to_camera_view as wc
     bpy.context.view_layer.update(); b=[wc(sc,cam,o.matrix_world@Vector(x)) for o in mie for x in o.bound_box]; X=[v.x for v in b]; Y=[v.y for v in b]; cc=lambda v:min(1,max(0,v))
     r=sc.render; r.use_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=cc(min(X)-m),cc(max(X)+m),cc(min(Y)-m),cc(max(Y)+m); return [r.border_min_x,1-r.border_max_y,r.border_max_x,1-r.border_min_y]
 if FERMO:
-    render(sc,RW,RH,96); c.max_bounces=3; c.use_light_tree=False; sc.render.image_settings.color_mode='RGBA'; sc.render.resolution_percentage=300 if A=='v' else 200; posa(N-1); q=riquadro(.012); sc.render.use_crop_to_border=True; json.dump(q,open(P+f'nome_{A}.json','w')); fai(f'nome_{A}.png'); print(q)
+    render(sc,RW,RH,96); c.max_bounces=3; c.use_light_tree=False; sc.render.image_settings.color_mode='RGBA'; sc.render.resolution_percentage=260 if A=='v' else 160; posa(N-1); [setattr(o,'hide_render',True) for o in PORTE]; q=riquadro(.012); sc.render.use_crop_to_border=True; json.dump(q,open(P+f'nome_{A}.json','w')); fai(f'nome_{A}.png'); print(q)
+    c.samples=6; [setattr(o,'hide_render',True) for o in mie]; [(setattr(o,'hide_render',False),setattr(o,'is_holdout',False)) for o in PORTE]; fai(f'porte_{A}.png')
 else:
-    os.makedirs(P+'nm'+A,exist_ok=True)
+    os.makedirs(P+'nn'+A,exist_ok=True)
     for f in range(DA,AA,OGNI):
-        n=f'nm{A}/n{f:03d}.png'
+        n=f'nn{A}/n{f:03d}.png'
         if not os.path.exists(P+n): posa(f); riquadro(.01); fai(n)
