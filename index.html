@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Ballico mobili Zanè</title>
+<meta name="claude:search" content="Landing page interattiva in 3D di Ballico, falegnameria di Zanè. Si taglia un tronco trascinando una linea, si muove la lama per vedere le venature, si guarda il tronco diventare un tavolo e si progetta un mobile su misura scegliendo legno e dimensioni. Fondo blu polvere, legno e rosso matita.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ballico, mobili per la casa a Zanè (Vicenza): tavoli, librerie, madie, letti e arredi completi in legno massello, costruiti su misura per casa tua. Disegna il tuo mobile in 3D e chiedi un preventivo.">
+<meta name="theme-color" content="#2746c7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232746c7'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='15' cy='17' r='11'/%3E%3Ccircle cx='14' cy='17.500' r='6.500'/%3E%3Ccircle cx='13.500' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#mobile">Vai al configuratore</a>
+
+<header id="testata" data-tone="blu">
+  <a class="logo" href="#hero"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="15" cy="17" r="8.500"/><circle cx="14" cy="17.500" r="3"/></g></svg><span data-ditta="nome">Ballico</span></a>
+  <nav aria-label="Principale">
+    <a href="#taglio">Il legno</a><a href="#stanze">La casa</a><a href="#metodo">Il metodo</a>
+  </nav>
+  <a class="btn small" href="#contatti">Chiedi un preventivo</a>
+</header>
+
+<canvas id="scena" aria-hidden="true"></canvas>
+
+<main>
+<section id="hero" data-tone="blu">
+  <svg id="gesso" aria-hidden="true"><line/></svg>
+  <div class="in">
+    <h1>Mobili su misura, dal tronco a casa tua</h1>
+    <div class="sotto">
+      <p>A Zanè progettiamo e costruiamo in legno massello: tavoli, librerie, cucine, camere, arredi completi.</p>
+      <a class="btn" href="#mobile">Disegna il tuo mobile</a>
+    </div>
+  </div>
+  <div class="gioco">
+    <p id="invito" role="status">Trascina una linea sul tronco: lo tagliamo lì.</p>
+    <button id="taglia" type="button">Taglia per me</button>
+    <button id="ricomponi" type="button" hidden>Ricomponi il tronco</button>
+  </div>
+</section>
+
+<section id="taglio" data-tone="blu">
+  <div class="fisso">
+    <div class="testo">
+      <h2>Sposta la lama, cambia il disegno</h2>
+      <p>La venatura sono gli anelli dell’albero visti da un’angolazione diversa. Scegliere dove tagliare è già disegnare il mobile.</p>
+    </div>
+    <div class="lama">
+      <div class="esito" aria-live="polite"><strong id="tnome">Taglio tangenziale</strong><span id="tdesc"></span></div>
+      <label for="prof">Posizione della lama</label>
+      <input id="prof" class="righello" type="range" min="0" max="100" value="30">
+      <div class="capi" aria-hidden="true"><span>corteccia</span><span>cuore</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="nascita" data-tone="blu">
+  <div class="fisso">
+    <ol id="fasi">
+      <li><h2>Si sega</h2><p>Il tronco si apre in tavole, impilate nell’ordine esatto in cui stavano nell’albero.</p></li>
+      <li><h2>Si aspetta</h2><p>Le tavole riposano staccate, con l’aria che ci gira intorno. Regola di bottega: circa un anno per ogni pollice di spessore.</p></li>
+      <li><h2>Si incastra</h2><p>Gambe, fasce e piano si trovano. Gli incastri tengono anche quando il legno si muove con le stagioni.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="mobile" data-tone="carta">
+  <div class="presa" id="presa"></div>
+  <svg id="quote" aria-hidden="true"></svg>
+  <div class="in">
+    <h2>Disegna il tuo mobile</h2>
+    <form id="pannello" aria-label="Configuratore">
+      <fieldset class="tipi"><legend>Che cosa ti serve</legend><div id="tipi"></div></fieldset>
+      <fieldset class="legni"><legend>Il legno</legend><div id="legni"></div></fieldset>
+      <fieldset class="misure"><legend>Le misure</legend><div id="misure"></div></fieldset>
+      <p id="nota" aria-live="polite"></p>
+      <div class="azioni">
+        <a class="btn" id="chiedi" href="#contatti">Chiedi il preventivo</a>
+        <button id="ante" class="linea" type="button" hidden>Apri le ante</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="stanze" data-tone="foto">
+  <div id="assi" role="img" aria-label="Cucina"></div>
+  <div class="in">
+    <h2>E poi tutta la casa</h2>
+    <div id="elenco" role="group" aria-label="Scegli una stanza"></div>
+    <div class="scheda"><p id="stesto" aria-live="polite"></p><a class="btn bianco" id="slink" href="#contatti">Parliamo della cucina</a></div>
+  </div>
+</section>
+
+<section id="metodo" data-tone="rosso">
+  <div class="in"><h2>Dalla prima telefonata all’ultima vite</h2>
+    <div class="frecce"><button type="button" id="prima" aria-label="Passo precedente">←</button><button type="button" id="dopo" aria-label="Passo successivo">→</button></div></div>
+  <div id="metro" tabindex="0" role="region" aria-label="Le fasi del lavoro, scorri in orizzontale"><ol id="passi"></ol></div>
+</section>
+
+<section id="contatti" data-tone="blu">
+  <div class="in">
+    <div class="modulo">
+      <h2>Raccontaci la tua casa</h2>
+      <div id="progetto" hidden><span></span><button type="button" id="togli" aria-label="Togli il mobile dalla richiesta">Togli</button></div>
+      <form id="richiesta" novalidate>
+        <label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" required>
+        <label for="recapito">Email o telefono</label><input id="recapito" name="recapito" required>
+        <label for="messaggio">Che cosa hai in mente</label><textarea id="messaggio" name="messaggio" rows="4"></textarea>
+        <button class="btn" type="submit">Prepara la richiesta</button>
+        <div id="invio" role="status"></div>
+      </form>
+    </div>
+  </div>
+  <footer>
+    <p><strong data-ditta="ragione">Ballico S.r.l.</strong><br><span data-ditta="indirizzo"></span></p>
+    <p><a data-ditta="telefono"></a><br><a data-ditta="email"></a></p>
+    <p class="nb">Telefono, email e fotografie (Unsplash) sono provvisori.</p>
+  </footer>
+</section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
