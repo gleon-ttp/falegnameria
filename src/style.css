@@ -21,7 +21,8 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}button{cursor:p
 
 header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:32px;padding:16px var(--g);pointer-events:none;transition:color .3s,translate .4s var(--ease)}
 header.via:not(:focus-within){translate:0 -110%}header>*{pointer-events:auto}
-header[data-tone=carta]{color:var(--ink)}
+header::before{content:'';position:absolute;inset:0 0 -8px;z-index:-1;background:linear-gradient(180deg,#0c0a08c0,#0c0a0800);transition:opacity .3s;pointer-events:none!important}
+header[data-tone=carta]{color:var(--ink)}header[data-tone=carta]::before{opacity:0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:620;font-stretch:108%;font-size:22px;letter-spacing:-.02em;text-decoration:none;min-height:44px}.logo svg{width:28px}
 nav{display:flex;gap:28px;margin-left:auto}nav a{text-decoration:none;font-size:16px;padding:10px 0;text-underline-offset:6px}nav a:hover{text-decoration:underline}
 
@@ -88,10 +89,19 @@ footer{padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;gap:16px 60px;marg
  #film{height:760vh}
  .velo{background:linear-gradient(180deg,#0c0a08a0,#0c0a0800 50%)}
  #inizio{justify-content:flex-start;gap:18px;padding-top:92px}#inizio h1{max-width:none}.sotto{gap:18px}.sotto p{font-size:18px}
- #pannello{left:12px;right:12px;top:auto;bottom:12px;width:auto;translate:0 40px;padding:18px;gap:12px;max-height:56svh}.aperto #pannello{translate:0}
- #pannello h2{font-size:26px}#nota{margin-top:-6px}#nota,#lnota{font-size:15px}#legni i{height:44px}#lnota{margin-top:8px}legend{margin-bottom:6px}
+ #pannello{left:12px;right:12px;top:auto;bottom:12px;width:auto;translate:0 40px;padding:18px;gap:12px;max-height:62svh}.aperto #pannello{translate:0}
+ #pannello h2{font-size:26px}#nota{display:none}#lnota{font-size:15px}
+ #foto img[src*='/com_']{scale:1.16;transform-origin:50% 100%}#legni i{height:44px}#lnota{margin-top:8px}legend{margin-bottom:6px}
  #assi{grid-template-columns:repeat(5,1fr)}#assi>div:nth-child(n+6){display:none}#assi img{width:500%}#assi::after{background:linear-gradient(0deg,#0e100fe0,#0e100f66)}
  #contatti::before{background:#0c0a08b8}footer .nb{margin-left:0}
 }
+@media(max-aspect-ratio:17/20) and (max-height:700px){
+ #inizio{padding-top:74px;gap:12px}#inizio h1{font-size:29px}.sotto{gap:12px}.sotto p{font-size:16px}
+ #pannello{padding:14px 16px;gap:10px}#legni i{height:32px}#lnota{min-height:0}
+}
 @media(min-aspect-ratio:17/20) and (max-height:620px){#pannello{padding:18px 22px;gap:12px}#legni i{height:44px}#pannello h2{font-size:26px}}
+@media(min-aspect-ratio:17/20) and (max-height:480px){
+ #inizio{padding:68px var(--g) 20px}#inizio h1{font-size:36px}.sotto{max-width:15em;gap:12px}.sotto p{font-size:16px}
+ #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#film{height:320vh}}

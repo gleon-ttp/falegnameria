@@ -43,11 +43,12 @@ if mode=='prova':
     render(sc,W//4,Hp//4,4); c.use_light_tree=False
     render(sc,W,Hp,12); c.use_light_tree=False
     for i in ((0,) if A=="v" else (0,20,28,42)): imposta(i); fai(f'f{A}/p_{i:03d}.png')
-elif mode=='film':
+elif mode in ('film','mezzi'):      # mezzi = i fotogrammi a meta' tra due
     render(sc,W,Hp,18); c.use_light_tree=False; c.max_bounces=4; c.diffuse_bounces=3; c.glossy_bounces=2; c.adaptive_threshold=.05
-    for i in range(NA+NB):
-        n=f'f{A}/{i:03d}.png'
-        if not os.path.exists(P+n): imposta(i); fai(n)
+    z=mode=='mezzi'
+    for i in range(NA+NB-z):
+        n=f"f{A}/{'m' if z else ''}{i:03d}.png"
+        if not os.path.exists(P+n): imposta(i+.5*z); fai(n)
 elif mode=='fermi':
     render(sc,1600 if A=='o' else 800,900 if A=='o' else 1600,44); c.use_light_tree=False
     for w in ('rovere','noce','frassino','ciliegio','moro'):
