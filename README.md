@@ -4,7 +4,7 @@ Landing page 3D interattiva per la falegnameria Ballico (Zanè, VI). Vite, three
 
     npm install
     npm run dev      # sviluppo
-    npm run build    # sito statico in dist/
+    npm run build    # sito statico in docs/, pubblicato da GitHub Pages: rifarlo e committarlo a ogni modifica
 
 ## Prima di andare online
 - `src/config.js`: telefono ed email sono provvisori, indirizzo da confermare.
