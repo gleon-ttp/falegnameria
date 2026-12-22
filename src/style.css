@@ -105,11 +105,15 @@ footer{padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;gap:16px 60px;marg
  #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
 }
 /* a dito il viaggio è un video: un solo schermo, niente scorrimento legato alle immagini */
-#salta{display:none}
+#salta,#rivedi{display:none}
 .tocco #film,.tocco .fisso{height:100vh;height:100svh}.tocco .fisso{position:relative}.tocco #mobile{height:0}
 .tocco #scena,.tocco #foto,.tocco #foto img{height:100%}
 .tocco #inizio,.tocco .velo{transition:opacity .6s,translate .8s var(--ease)}.tocco .suona #inizio,.tocco .suona .velo,.tocco .aperto #inizio,.tocco .aperto .velo{opacity:0}.tocco .suona #inizio{translate:0 -40px;pointer-events:none}
 .tocco .corre #inizio .btn{opacity:.6}
 .tocco .suona #anelli{animation:passa 6.1s both}@keyframes passa{0%,10%{opacity:0}16%,28%{opacity:1}34%,to{opacity:0}}
+.tocco #ritorno{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.tocco .torna #ritorno{visibility:visible}
+.tocco .torna #inizio,.tocco .torna .velo{opacity:0;transition:none}
+.tocco .aperto #rivedi{display:block;position:absolute;left:var(--g);bottom:20px;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
+@media(max-aspect-ratio:17/20){.tocco .aperto #rivedi{top:72px;bottom:auto}}
 .tocco .corre #salta{display:block;position:absolute;right:var(--g);bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#film{height:320vh}}

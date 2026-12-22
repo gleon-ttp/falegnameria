@@ -21,6 +21,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
   e.preventDefault();
+  if (tocco && el.id === 'film') { vai(el); film.torna(); return; }
   if (tocco && el.id === 'mobile') { vai(sezFilm); if (a.classList.contains('skip')) film.finisci(); else film.parti(); return; }
   vai(el);
 });
@@ -28,7 +29,7 @@ document.addEventListener('click', (e) => {
 /* ---------- il piano sequenza ---------- */
 const radice = document.documentElement, sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
 const film = tocco
-  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); } })
+  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } })
   : new Film($('scena'), base);
 const tra = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 let corso = 0, aperto = false;
