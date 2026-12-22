@@ -9,7 +9,7 @@ export class Film {
   }
   misura() {
     const lato = innerWidth / innerHeight < 0.85 ? 'v' : 'o';
-    if (lato !== this.lato) { this.lato = lato; this.file = new Array(this.n); this.bit = new Map(); this.attesa = new Set(); [this.c.width, this.c.height] = lato === 'o' ? [1280, 720] : [640, 1280]; this.steso = -1; this.scarica(); }
+    if (lato !== this.lato) { this.lato = lato; this.file = new Array(this.n); this.bit = new Map(); this.attesa = new Set(); [this.c.width, this.c.height] = lato === 'o' ? [1280, 720] : [720, 1440]; this.steso = -1; this.scarica(); }
   }
   // prima il fotogramma iniziale, poi una maglia sempre più fitta: si può scorrere subito
   async scarica() {
