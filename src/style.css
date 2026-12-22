@@ -104,4 +104,12 @@ footer{padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;gap:16px 60px;marg
  #inizio{padding:68px var(--g) 20px}#inizio h1{font-size:36px}.sotto{max-width:15em;gap:12px}.sotto p{font-size:16px}
  #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
 }
+/* a dito il viaggio è un video: un solo schermo, niente scorrimento legato alle immagini */
+#salta{display:none}
+.tocco #film,.tocco .fisso{height:100vh;height:100svh}.tocco .fisso{position:relative}.tocco #mobile{height:0}
+.tocco #scena,.tocco #foto,.tocco #foto img{height:100%}
+.tocco #inizio,.tocco .velo{transition:opacity .6s,translate .8s var(--ease)}.tocco .suona #inizio,.tocco .suona .velo,.tocco .aperto #inizio,.tocco .aperto .velo{opacity:0}.tocco .suona #inizio{translate:0 -40px;pointer-events:none}
+.tocco .corre #inizio .btn{opacity:.6}
+.tocco .suona #anelli{animation:passa 6.5s both}@keyframes passa{0%,10%{opacity:0}16%,28%{opacity:1}34%,to{opacity:0}}
+.tocco .corre #salta{display:block;position:absolute;right:var(--g);bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#film{height:320vh}}

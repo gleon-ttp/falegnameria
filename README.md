@@ -11,7 +11,7 @@ Lo scroll fa scorrere un piano sequenza già renderizzato con Blender (Cycles): 
 - `src/film.js` scarica e mostra i fotogrammi (`public/film/o` orizzontali, `public/film/v` verticali)
 - `src/main.js` testi, scelta di mobile e legno, stanze, metodo, richiesta
 - `public/film/*/arm_*.webp`, `com_*.webp` armadio e comodino nei cinque legni
-- `render/` la scena: `prep.py` e `testate.py` preparano i materiali, `scena.py` costruisce tutto, `film.py o|v film|fermi` renderizza, `monta.py` produce i file del sito
+- `render/` la scena: `prep.py` e `testate.py` preparano i materiali, `scena.py` costruisce tutto, `film.py o|v film|fermi` renderizza, `tinta.py` corregge ciliegio e noce, `monta.py` produce i fotogrammi per il computer e `video.py` il video per telefoni e tablet (`src/viaggio.js`)
 
 ## Prima di andare online
 - `src/config.js`: telefono ed email sono provvisori, indirizzo da confermare.

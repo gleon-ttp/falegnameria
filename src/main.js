@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { DITTA } from './config.js';
 import { Film } from './film.js';
+import { Viaggio } from './viaggio.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -11,17 +12,24 @@ for (const el of document.querySelectorAll('[data-ditta]')) {
   if (k === 'email') el.href = `mailto:${DITTA[k]}`;
 }
 
-const lenis = reduced ? null : new Lenis({ lerp: 0.09 });
-const vai = (el) => (lenis ? lenis.scrollTo(el, el.id === 'mobile' ? { duration: 5, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) } : {}) : el.scrollIntoView());
+// a dito: niente scorrimento artificiale e viaggio in video
+const tocco = matchMedia('(pointer:coarse)').matches;
+document.documentElement.classList.toggle('tocco', tocco);
+const lenis = reduced || tocco ? null : new Lenis({ lerp: 0.09 });
+const vai = (el) => (lenis ? lenis.scrollTo(el, el.id === 'mobile' ? { duration: 5, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) } : {}) : el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-  e.preventDefault(); vai(el);
+  e.preventDefault();
+  if (tocco && el.id === 'mobile') { vai(sezFilm); if (a.classList.contains('skip')) film.finisci(); else film.parti(); return; }
+  vai(el);
 });
 
 /* ---------- il piano sequenza ---------- */
-const film = new Film($('scena'), `${import.meta.env.BASE_URL}film/`);
-const radice = document.documentElement, sezFilm = $('film');
+const radice = document.documentElement, sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
+const film = tocco
+  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); } })
+  : new Film($('scena'), base);
 const tra = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 let corso = 0, aperto = false;
 function racconta(dt) {
@@ -69,6 +77,7 @@ $('pannello').addEventListener('pointerover', (e) => { const i = e.target.closes
 $('pannello').addEventListener('submit', (e) => e.preventDefault());
 $('chiedi').addEventListener('click', () => { stato.scelto = true; progetto(); });
 mostra();
+if (tocco) sezFilm.addEventListener('touchstart', () => foto(), { once: true, passive: true });
 
 /* ---------- le stanze ---------- */
 const STANZE = [
@@ -141,13 +150,13 @@ $('richiesta').addEventListener('submit', (e) => {
 /* ---------- ciclo ---------- */
 const testata = $('testata');
 let ultimo = performance.now(), yPrima = 0;
-addEventListener('resize', () => { film.misura(); ultimaFoto = ''; });
+addEventListener('resize', () => { film.misura(); if (aperto) foto(); });
 function giro(now) {
   requestAnimationFrame(giro);
   lenis?.raf(now);
   const dt = Math.min(0.1, (now - ultimo) / 1000); ultimo = now;
   if (Math.abs(scrollY - yPrima) > 6) { testata.classList.toggle('via', scrollY > yPrima && scrollY > 120); yPrima = scrollY; }
   testata.dataset.tone = aperto && sezFilm.getBoundingClientRect().bottom > 60 ? 'carta' : 'chiaro';
-  racconta(dt);
+  if (!tocco) racconta(dt);
 }
 requestAnimationFrame(giro);
