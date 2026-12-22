@@ -174,24 +174,10 @@ def armadio(sc,m,m2,ottone):
     for i,(x,v) in enumerate([(-L/2,1),(0,-1),(0,1),(L/2,-1)]):
         p=bpy.data.objects.new(f'perno_anta{i}',None); c.objects.link(p); p.parent=root; p.location=(x+v*.002,-.014,z0); anta(c,m,w-.003,zt-z0,p,v,ottone,1.0); perni.append(p)
     # luce interna calda
-    for x in (-L/4,L/4):
-        l=bpy.data.lights.new('led','AREA'); l.shape='RECTANGLE'; l.size=L/2-.12; l.size_y=.02; l.energy=6; l.color=(1,.93,.82); o=bpy.data.objects.new('led',l); c.objects.link(o); o.parent=root; o.location=(x,.05,Hh-.06); o.rotation_euler=(math.radians(-18),0,0)
-    lino=[flat('lino%d'%i,q,.95) for i,q in enumerate([(.72,.67,.58),(.42,.44,.42),(.80,.77,.72),(.10,.14,.22),(.45,.30,.20)])]
-    for q in lino:
-        n=q.node_tree; b=n.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value=.35; no=n.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=900; bm=n.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value=.35; bm.inputs['Distance'].default_value=.001; n.links.new(no.outputs[0],bm.inputs['Height']); n.links.new(bm.outputs[0],b.inputs['Normal'])
-    def pila(x,z,k,w=.34,d=.32,q0=0):
-        for i in range(k):
-            h=random.uniform(.028,.042); o=tavola(c,lino[(q0+i)%5] if random.random()<.45 else lino[q0],x+random.uniform(-.008,.008),.28+random.uniform(-.01,.01),z+h/2,w*random.uniform(.95,1.03),d,h,bev=h*.46,parent=root,seg=5)
-            u=o.modifiers.new('s','SUBSURF'); u.subdivision_type='SIMPLE'; u.levels=u.render_levels=4; tx=bpy.data.textures.get('piega') or bpy.data.textures.new('piega','CLOUDS'); tx.noise_scale=.11; dd=o.modifiers.new('d','DISPLACE'); dd.texture=tx; dd.strength=.012; dd.texture_coords='GLOBAL'; z+=h*.96
-    pila(-L/4-.24,.511,5,q0=0); pila(-L/4+.2,.511,3,q0=2); pila(-L/4-.22,.871,4,q0=1); pila(-L/4+.22,.871,6,q0=2); pila(-L/4+.22,1.231,3,q0=3); pila(-L/4-.2,1.591,3,q0=2); pila(L/4-.2,1.951,3,q0=0); pila(-L/4-.22,.113,4,q0=2); pila(-L/4+.22,.113,3,q0=0)
-    # abiti appesi: teli con pieghe
-    for i in range(9):
-        x=.16+i*.093+random.uniform(-.012,.012); lung=random.choice([.78,.9,1.02]); q=lino[[2,0,3,1,2,4,0,3,2][i]]
-        u=np.linspace(0,2*np.pi,150); v=np.linspace(0,1,70); U,V=np.meshgrid(u,v,indexing='ij'); f=random.random()*6
-        sp=np.clip(V/.13,0,1)**.6; larg=(.05+.165*sp)*(1+.10*V); spes=(.012+.022*sp)*(1+.35*V)
-        amp=.010*V**1.1; X=x+np.sin(U)*spes+amp*(np.sin(U*7+f)+.6*np.sin(U*12+f*2)); Yy=.30+np.cos(U)*larg; Z=1.80-.02-V*lung+.03*(1-sp)*0-.075*(np.abs(np.cos(U))*sp*np.exp(-V*6))
-        o=griglia('abito',X,Yy,Z,U/3,V*lung,q,c); o.parent=root
-        cil(c,ottone,(x,.30,1.852),(x,.30,1.765),.0022,.0022,root,10)
+    for x in (L/4,):
+        l=bpy.data.lights.new('led','AREA'); l.shape='RECTANGLE'; l.size=L/2-.12; l.size_y=.02; l.energy=1.6; l.color=(.9,.96,1); o=bpy.data.objects.new('led',l); c.objects.link(o); o.parent=root; o.location=(x,.05,Hh-.06); o.rotation_euler=(math.radians(-18),0,0)
+    # luce frontale morbida e neutra: dentro il mobile il legno tiene il suo colore
+    l=bpy.data.lights.new('fronte','AREA'); l.shape='RECTANGLE'; l.size=1.1; l.size_y=1.5; l.energy=8; l.color=(1,.98,.95); l.spread=math.radians(75); o=bpy.data.objects.new('fronte',l); c.objects.link(o); o.location=(.62,WY-2.6,1.45); o.rotation_euler=(math.radians(90),0,0); o.visible_camera=False; o.visible_glossy=False
     return root,perni
 def comodino(sc,m,ottone):
     c=bpy.data.collections.new('comodino'); sc.collection.children.link(c); root=bpy.data.objects.new('comodino',None); c.objects.link(root); root.location=(0,WY-.47,0)

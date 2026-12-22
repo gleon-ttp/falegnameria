@@ -1,12 +1,11 @@
 """Il viaggio come video a 60 fotogrammi al secondo, per telefoni e tablet.
 uso: video.py <cartella png> <uscita senza estensione> [secondi]
-Legge i fotogrammi veri (000.png) e i mezzi se ci sono (m000.png); quelli in mezzo sono stimati dal movimento."""
+Legge i fotogrammi veri (p0000.png...); quelli in mezzo sono stimati dal movimento."""
 import sys, glob, subprocess, cv2, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 src, dst = sys.argv[1:3]; SEC = float(sys.argv[3]) if len(sys.argv) > 3 else 6.5; FPS = 60
-F = sorted(glob.glob(src + '/[0-9]*.png')); M = sorted(glob.glob(src + '/m*.png'))
-if len(M) == len(F) - 1: F = [x for p in zip(F, M + [None]) for x in p if x]
+F = sorted(glob.glob(src + '/p*.png')); X = np.array([int(f[-8:-4]) for f in F]) / 100   # il nome è la posizione nel viaggio, in centesimi
 h, w = cv2.imread(F[0]).shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
 im = lru_cache(12)(lambda i: cv2.imread(F[i]))
 @lru_cache(8)
@@ -17,7 +16,7 @@ def coppia(i):
     e = lambda p, q: np.abs(p + cv2.remap(q, xx + p[..., 0], yy + p[..., 1], 1, borderMode=cv2.BORDER_REPLICATE)).sum(2)
     return f, g, np.exp(-cv2.GaussianBlur(e(f, g), (0, 0), 3) / 4) + 1e-3, np.exp(-cv2.GaussianBlur(e(g, f), (0, 0), 3) / 4) + 1e-3
 def quadro(x):
-    i = min(int(x), len(F) - 2); t = x - i
+    i = int(np.clip(np.searchsorted(X, x, 'right') - 1, 0, len(F) - 2)); t = (x - X[i]) / (X[i + 1] - X[i])
     if t < .02: return im(i)
     if t > .98: return im(i + 1)
     f, g, ca, cb = coppia(i)
@@ -29,7 +28,7 @@ def quadro(x):
     wa, wb = ca * da * (1 - t), cb * db * t; k = (wa / (wa + wb))[..., None]
     return np.clip(A * k + B * (1 - k), 0, 255).astype(np.uint8)
 N = int(SEC * FPS); s = np.linspace(0, 1, N); v = np.clip(s / .14, 0, 1) * np.clip((1 - s) / .14, 0, 1)   # parte e si ferma dolcemente
-v = v * v * (3 - 2 * v) + 1e-6; pos = np.cumsum(v); pos = (pos - pos[0]) / (pos[-1] - pos[0]) * (len(F) - 1)
+v = v * v * (3 - 2 * v) + 1e-6; pos = np.cumsum(v); pos = (pos - pos[0]) / (pos[-1] - pos[0]) * X[-1]
 base = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-an',
         '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 usc = [subprocess.Popen(base + a, stdin=subprocess.PIPE) for a in (
