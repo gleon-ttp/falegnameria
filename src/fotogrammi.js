@@ -1,1 +1,1 @@
-export const FOTOGRAMMI = 74;
+export const FOTOGRAMMI = 147;

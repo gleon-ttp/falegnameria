@@ -102,6 +102,7 @@ footer{padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;gap:16px 60px;marg
 @media(min-aspect-ratio:17/20) and (max-height:620px){#pannello{padding:18px 22px;gap:12px}#legni i{height:44px}#pannello h2{font-size:26px}}
 @media(min-aspect-ratio:17/20) and (max-height:480px){
  #inizio{padding:68px var(--g) 20px}#inizio h1{font-size:36px}.sotto{max-width:15em;gap:12px}.sotto p{font-size:16px}
+ #testata[data-tone=carta] .btn{visibility:hidden}  /* coprirebbe il titolo del pannello, che ha già il suo pulsante */
  #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
 }
 /* a dito il viaggio è un video: un solo schermo, niente scorrimento legato alle immagini */
