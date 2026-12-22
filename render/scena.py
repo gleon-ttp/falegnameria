@@ -96,6 +96,26 @@ def tronco(sc):
         for p in co.objects: p.parent=e
     return bpy.data.objects['perno+1'],bpy.data.objects['perno-1']
 
+# ---------- tavole piallate ----------
+def assi(sc):
+    "blocco di tavole finite: quattro a destra e quattro a sinistra del passaggio"
+    import json; T=json.load(open(P+'tavole.json')); c=bpy.data.collections.new('assi'); sc.collection.children.link(c); SP,AL=.26,2.3; out=[]; Lg=Y1-Y0
+    for i,(nome,seme,_,_) in enumerate(T):
+        lato=-1 if i<4 else 1; n=(3-i) if i<4 else i-4
+        m=legno(nome,2.3); b=m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value=.18; b.inputs['Coat Roughness'].default_value=.22
+        t,nt,bb=mat('testata'); im=tex(nt,f'tex/t_{seme}.png'); nt.links.new(im.outputs['Color'],bb.inputs['Base Color']); bb.inputs['Roughness'].default_value=.5; bb.inputs['Coat Weight'].default_value=.10; bb.inputs['Coat Roughness'].default_value=.3
+        bw=nt.nodes.new('ShaderNodeRGBToBW'); bm=nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value=.12; bm.inputs['Distance'].default_value=.001; nt.links.new(im.outputs['Color'],bw.inputs[0]); nt.links.new(bw.outputs[0],bm.inputs['Height']); nt.links.new(bm.outputs['Normal'],bb.inputs['Normal'])
+        e=bpy.data.objects.new('perno_asse',None); c.objects.link(e); e.location=(0,Y1,AX)
+        o=tavola(c,m,lato*(n+.5)*SP,-Lg/2+(.0,.035,.012,.05)[n]*.5,0,SP-.003,Lg,AL,1,.010,e,4); me=o.data; me.materials.append(t)
+        for p in me.polygons:
+            if p.normal.y<-.9:
+                p.material_index=1
+                for li in p.loop_indices: v=me.vertices[me.loops[li].vertex_index].co; me.uv_layers[0].data[li].uv=(v.x/SP+.5,v.z/AL+.5)
+        out.append((e,lato,n))
+    nero=flat('ferro',(.012,.011,.010),.45,.6)
+    for y in (Y0+.9,-1.2): tavola(c,nero,0,y,.1,2.6,.22,.2-.002)
+    return out
+
 # ---------- mobili ----------
 random.seed(3)
 def legno(nome,scale_=1.45):
@@ -239,7 +259,7 @@ def arredo(sc):
 def studio(sc):
     def L(n,loc,dir,sz,e,col):
         l=bpy.data.lights.new(n,'AREA'); l.shape='RECTANGLE'; l.size,l.size_y=sz; l.energy=e; l.color=col; o=bpy.data.objects.new(n,l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(dir)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-    return {'radente':L('radente',(-4.2,-6.9,3.6),(0,-6,1.35),(1.2,2.6),420,(1,.86,.70)),'taglio':L('taglio',(3.6,-3.2,3.9),(.6,-4,1.6),(3.6,1.0),520,(.80,.89,1)),'dentro':L('dentro',(0,-3,3.5),(0,-3,0),(.7,5.2),170,(1,.82,.62)),'fronte':L('fronte',(1.5,-11,3.0),(0,-6,1.3),(2.4,2.4),190,(1,.92,.84))}
+    return {'radente':L('radente',(-4.2,-6.9,3.6),(0,-6,1.35),(1.2,2.6),420,(1,.86,.70)),'taglio':L('taglio',(3.6,-3.2,3.9),(.6,-4,1.6),(3.6,1.0),520,(.80,.89,1)),'dentro':L('dentro',(0,-3,3.5),(0,-3,0),(.7,5.2),150,(1,.93,.85)),'fronte':L('fronte',(1.5,-11,3.0),(0,-6,1.3),(2.4,2.4),190,(1,.92,.84))}
 def render(sc,w,h,spp=40):
     sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=6; c.diffuse_bounces=4; c.glossy_bounces=3; c.transmission_bounces=2; c.sample_clamp_indirect=6; c.caustics_reflective=c.caustics_refractive=False; c.blur_glossy=1
     sc.render.use_persistent_data=True; sc.render.resolution_x,sc.render.resolution_y=w,h; sc.render.threads_mode='AUTO'; sc.render.image_settings.file_format='PNG'

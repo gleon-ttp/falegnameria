@@ -42,7 +42,7 @@ os.makedirs(P+'f'+A,exist_ok=True)
 if mode=='prova':
     render(sc,W//4,Hp//4,4); c.use_light_tree=False
     render(sc,W,Hp,12); c.use_light_tree=False
-    for i in ((0,) if A=="v" else (0,20,27)): imposta(i); fai(f'f{A}/p_{i:03d}.png')
+    for i in ((0,) if A=="v" else (0,20,28,42)): imposta(i); fai(f'f{A}/p_{i:03d}.png')
 elif mode=='film':
     render(sc,W,Hp,18); c.use_light_tree=False; c.max_bounces=4; c.diffuse_bounces=3; c.glossy_bounces=2; c.adaptive_threshold=.05
     for i in range(NA+NB):

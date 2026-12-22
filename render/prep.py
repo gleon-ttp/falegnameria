@@ -18,7 +18,7 @@ col*=(.86+.28*np.clip(G(l,60)/G(l,400),.4,1.6)-.0)[...,None]
 q=np.clip((.30-G(n,5))/.22,0,1); cr=G(q*q*(3-2*q),2); col*=(1-.8*cr)[...,None]
 Image.fromarray((np.clip(col,0,1)*255).astype('uint8')).save('tex/disco_col.png')
 hh=np.clip(1-(.17*(1-G(n,1.6))+.83*cr),0,1); Image.fromarray((hh*255).astype('uint8')).save('tex/disco_h.png')
-T={'rovere':('oak_veneer_01',90,(178,150,100),1.3),'noce':('walnut_veneer',90,(98,74,55),1.8),'frassino':('ash_veneer',0,(214,199,171),1.25),'ciliegio':('cherry_veneer',0,(160,102,72),2.2),'moro':('black_oak_veneer',0,(58,48,42),2.1)}
+T={'rovere':('oak_veneer_01',90,(178,150,100),1.3),'noce':('walnut_veneer',90,(91,76,60),1.8),'frassino':('ash_veneer',0,(214,199,171),1.25),'ciliegio':('cherry_veneer',0,(160,125,94),1.9),'moro':('black_oak_veneer',0,(58,48,42),2.1)}
 for k,(s,rot,mean,g) in T.items():
     im=Image.open(f'tex/{s}_diff.jpg').convert('RGB')
     if rot: im=im.rotate(90,expand=True)
