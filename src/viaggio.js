@@ -52,22 +52,29 @@ export class Viaggio {
     if (this.stato === 'corre') this.finisci(); else if (this.stato === 'torna') this.daCapo();
     this.indietro = null;
     this.v.poster = `${this.base}${lato}/000.webp`;
-    if (!this.fermo) { this.pronto = this.fino().then((hd) => this.carica(this.v, hd ? `${lato}-hd` : lato)); this.pronto.catch(() => {}); }
+    if (!this.fermo) { this.pronto = this.fino().then((hd) => (hd ? this.carica(this.v, `${lato}-hd`, 9).catch((e) => { if (lato !== this.lato) throw e; this.hd = false; return this.carica(this.v, lato); }) : this.carica(this.v, lato))); this.pronto.catch(() => {}); }
   }
   // schermi grandi: la versione in alta definizione, se il computer la regge e la linea è buona
   async fino() {
     this.hd = false; const c = navigator.connection; if (this.dita || this.lato !== 'o' || innerWidth * (devicePixelRatio || 1) < 1250 || c?.saveData || c?.downlink < 5) return false;
     const tipo = 'video/mp4; codecs="avc1.640033"'; if (!this.v.canPlayType(tipo)) return false;
-    try { const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: tipo, width: 2560, height: 1440, bitrate: 2e7, framerate: 60 } }); this.hd = r.supported && r.smooth; } catch { this.hd = true; }
+    try { const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: tipo, width: 2560, height: 1440, bitrate: 2.4e7, framerate: 60 } }); this.hd = r.supported && r.smooth; } catch { this.hd = true; }
     return this.hd;
   }
   // tutto in memoria prima di partire: durante il viaggio la rete non conta più
-  carica(v, nome) {
-    const lato = this.lato, est = v.canPlayType('video/mp4; codecs="avc1.64002A"') ? 'mp4' : 'webm';
-    return fetch(`${this.base}video/${nome}.${est}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => {
-      if (lato !== this.lato) throw new Error('girato'); if (v.src) URL.revokeObjectURL(v.src);
-      v.src = URL.createObjectURL(b); v.load();
-    });
+  // con "entro" si rinuncia presto se, a questa velocità, il video non arriverebbe in quei secondi
+  async carica(v, nome, entro) {
+    const lato = this.lato, est = v.canPlayType('video/mp4; codecs="avc1.64002A"') ? 'mp4' : 'webm', stop = new AbortController();
+    const r = await fetch(`${this.base}video/${nome}.${est}`, { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
+    const tot = +r.headers.get('content-length'), tipo = r.headers.get('content-type'); let b;
+    if (entro && tot) {
+      const pezzi = [], leggi = r.body.getReader(), t0 = performance.now(); let n = 0;
+      const guardia = setInterval(() => { const t = (performance.now() - t0) / 1000; if (t > entro || t * tot > n * entro) stop.abort(); }, 1800);
+      try { for (;;) { const { done, value } = await leggi.read(); if (done) break; pezzi.push(value); n += value.length; } } finally { clearInterval(guardia); }
+      b = new Blob(pezzi, { type: tipo });
+    } else b = await r.blob();
+    if (lato !== this.lato) throw new Error('girato'); if (v.src) URL.revokeObjectURL(v.src);
+    v.src = URL.createObjectURL(b); v.load();
   }
   // il video di ritorno si scarica solo quando può servire, cioè arrivati all'armadio
   prepara() { if (!this.indietro && !this.fermo) { this.indietro = this.carica(this.w, `${this.lato}${this.hd ? '-hd' : ''}-ritorno`); this.indietro.catch(() => { this.indietro = null; }); } return this.indietro; }

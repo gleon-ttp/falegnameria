@@ -22,3 +22,6 @@ Si scaricano da `https://www.pexels.com/download/video/<numero>/`, poi un fotogr
 5. `spot.py` monta il video da vedere; `sito.py` fa i file per il sito (andata, ritorno, fotogrammi per lo scorrimento).
 
 Per un'altra falegnameria basta cambiare NOME. `tempi.py` dà il ritmo del finale; `young.ttf` (Young Serif, licenza OFL) è il carattere.
+
+## Film orizzontale in 1440p
+`coda4.sh` calcola posizioni (`pos4.json`) e lettere a 2560×1440; `maschere4.py o 2000 5600 100` le sagome; `tinta.py h4o h4o2` i colori; `sito4.py h4o2 <public/film>` monta e comprime (`o-hd` 1440p, `o` 1080p); `fotohd.py <public/film>` rifà le foto finali. I primi 58 fotogrammi sono tutti calcolati davvero: stimarli lasciava un alone sul bordo delle tavole. Le riprese di lama e finitura vanno estratte dai file 4K in `clip/h_*`.
