@@ -36,13 +36,13 @@ export class Vicino {
   }
   // stessa inquadratura della foto (object-fit: cover); il comodino in verticale è ingrandito dal basso
   dove([px, py]) {
-    const r = $('foto').getBoundingClientRect(), W = r.width, H = r.height, v = this.lato() === 'v', R = v ? 1 / 2 : 16 / 9, w = Math.max(W, H * R), h = w / R; let x = (W - w) / 2 + px * w, y = (H - h) / 2 + py * h;
+    const W = $('foto').offsetWidth, H = $('foto').offsetHeight, v = this.lato() === 'v', R = v ? 1 / 2 : 16 / 9, w = Math.max(W, H * R), h = w / R; let x = (W - w) / 2 + px * w, y = (H - h) / 2 + py * h;
     if (v && this.stato.id === 'comodino') { x = W / 2 + (x - W / 2) * 1.16; y = H - (H - y) * 1.16; } return [x, y];
   }
   segna(si) {
     this.punti.classList.toggle('su', si); this.punti.inert = !si; if (!si) return;
-    const P = PUNTI[this.lato()][this.sigla()], pan = $('pannello').offsetTop, v = this.lato() === 'v';
-    this.punti.innerHTML = VISTE[this.stato.id].map(([k, n]) => { let [x, y] = this.dove(P[k]); if (v) y = Math.min(y, pan - 30); return `<button type="button" data-vista="${k}" aria-label="Guarda da vicino: ${n}" style="left:${x}px;top:${y}px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`; }).join('');
+    const P = PUNTI[this.lato()][this.sigla()], pan = $('pannello').offsetTop, v = this.lato() === 'v', messi = [];
+    this.punti.innerHTML = VISTE[this.stato.id].map(([k, n]) => { let [x, y] = this.dove(P[k]); if (v) y = Math.min(y, pan - 30); for (const [a, b] of messi) if (Math.hypot(x - a, y - b) < 42) x = a + (x < a ? -42 : 42); messi.push([x, y]); return `<button type="button" data-vista="${k}" aria-label="Guarda da vicino: ${n}" style="left:${x}px;top:${y}px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`; }).join('');
   }
   apri(n) {
     if (this.aperto) return; this.aperto = true; this.prima = document.activeElement; const [x, y] = this.dove(PUNTI[this.lato()][this.sigla()][n]), f = $('foto');

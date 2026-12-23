@@ -32,9 +32,16 @@ document.addEventListener('click', (e) => {
 /* ---------- il piano sequenza ---------- */
 const radice = document.documentElement, sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
 const nome = new Nome($('foto'), base, reduced); let invitato = false;
-function posaNome() {
-  const r = $('foto').getBoundingClientRect(), si = aperto && !vicino.aperto; nome.misura(film.lato, r.width, r.height); nome.mostra(si && stato.id === 'armadio'); vicino.segna(si);
-  if (nome.attivo && !invitato) { invitato = true; nome.chiama(); }
+// Le misure sono quelle della foto ferma (offset), non di quella ancora in movimento.
+// dopo: millisecondi da aspettare, finché la foto ha finito di cambiare o di tornare indietro
+let attesaNome = 0;
+function posaNome(dopo = 0) {
+  const f = $('foto'), si = aperto && !vicino.aperto, com = stato.id === 'comodino';
+  nome.misura(film.lato, f.offsetWidth, f.offsetHeight, MOBILI[stato.id].sigla, com && film.lato === 'v' ? 1.16 : 1); vicino.segna(si);
+  if (!si) { clearTimeout(attesaNome); attesaNome = 0; nome.mostra(false); return; }
+  if (dopo) { clearTimeout(attesaNome); nome.mostra(false); attesaNome = setTimeout(() => { attesaNome = 0; if (aperto && !vicino.aperto) nome.mostra(true, true); }, dopo); return; }
+  if (!attesaNome) nome.mostra(true);
+  if (!invitato) { invitato = true; nome.chiama(); }
 }
 const film = tocco
   ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } })
@@ -71,7 +78,7 @@ const stato = { id: 'armadio', legno: 'rovere', scelto: false };
 $('tipi').innerHTML = Object.entries(MOBILI).map(([k, m]) => `<label><input type="radio" name="tipo" id="tipo-${k}" value="${k}"${k === 'armadio' ? ' checked' : ''}><span>${m.nome}</span></label>`).join('');
 $('legni').innerHTML = Object.entries(LEGNI).map(([k, e]) => `<label><input type="radio" name="legno" id="legno-${k}" value="${k}"${k === 'rovere' ? ' checked' : ''}><i style="background-image:url(${import.meta.env.BASE_URL}legni/${k}.webp)"></i>${e[0]}</label>`).join('');
 const frase = () => `${MOBILI[stato.id].nome} in ${LEGNI[stato.legno][0].toLowerCase()}`;
-let ultimaFoto = '';
+let ultimaFoto = '', cambiato = false;
 const via = (id, legno) => `${film.base}${film.lato}/${MOBILI[id].sigla}_${legno}.webp`;
 async function foto() {
   const u = via(stato.id, stato.legno); if (u === ultimaFoto) return; ultimaFoto = u;
@@ -80,12 +87,12 @@ async function foto() {
   const q = $('foto'); q.append(im); setTimeout(() => { while (q.children.length > 1 && q.firstChild !== im) q.firstChild.remove(); }, 750);
 }
 function mostra() { $('titolo').textContent = frase(); $('nota').textContent = MOBILI[stato.id].nota; $('lnota').textContent = LEGNI[stato.legno][1]; }
-$('pannello').addEventListener('input', (e) => { const t = e.target; stato.scelto = true; if (t.name === 'tipo') stato.id = t.value; else stato.legno = t.value; mostra(); foto(); posaNome(); progetto(); });
+$('pannello').addEventListener('input', (e) => { const t = e.target; stato.scelto = true; if (t.name === 'tipo') stato.id = t.value; else stato.legno = t.value; mostra(); const arrivata = foto(), u = ultimaFoto; if (t.name === 'tipo') { cambiato = true; nome.mostra(false); vicino.segna(false); } arrivata.then(() => { if (cambiato && u === ultimaFoto) { cambiato = false; posaNome(350); } }); progetto(); });
 $('pannello').addEventListener('pointerover', (e) => { const i = e.target.closest('label')?.querySelector('input'); if (i) new Image().src = i.name === 'tipo' ? via(i.value, stato.legno) : via(stato.id, i.value); });
 $('pannello').addEventListener('submit', (e) => e.preventDefault());
 $('chiedi').addEventListener('click', () => { stato.scelto = true; progetto(); });
 mostra();
-const vicino = new Vicino({ base, stato, sigla: () => MOBILI[stato.id].sigla, lato: () => film.lato, legni: Object.entries(LEGNI).map(([k, e]) => [k, e[0]]), scegli(k) { const i = $(`legno-${k}`); i.checked = true; i.dispatchEvent(new Event('input', { bubbles: true })); }, cambia(si) { if (si) lenis?.stop(); else lenis?.start(); posaNome(); } });
+const vicino = new Vicino({ base, stato, sigla: () => MOBILI[stato.id].sigla, lato: () => film.lato, legni: Object.entries(LEGNI).map(([k, e]) => [k, e[0]]), scegli(k) { const i = $(`legno-${k}`); i.checked = true; i.dispatchEvent(new Event('input', { bubbles: true })); }, cambia(si) { if (si) lenis?.stop(); else lenis?.start(); posaNome(si ? 0 : 750); } });
 if (tocco) sezFilm.addEventListener('touchstart', () => foto(), { once: true, passive: true });
 
 /* ---------- le stanze ---------- */

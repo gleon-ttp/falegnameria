@@ -10,7 +10,7 @@ c.rgb*=1.+clamp(l,-.35,.6);c.rgb+=c.a*pow(clamp(l*1.6,0.,1.),3.)*vec3(.42,.36,.2
 
 export class Nome {
   constructor(dove, base, fermo) {
-    this.base = base; this.fermo = fermo; this.attivo = false; this.lato = null;
+    this.base = base; this.fermo = fermo; this.attivo = false; this.chiave = null;
     const b = this.box = document.createElement('div'); b.id = 'nome-legno'; b.setAttribute('aria-hidden', 'true');
     this.ombra = new Image(); this.ombra.alt = ''; this.c = document.createElement('canvas'); const h = document.createElement('div'); b.append(this.ombra, this.c, h); dove.after(b);
     const n = NX * NY; this.d = new Float32Array(n * 2); this.v = new Float32Array(n * 2); this.p = new Float32Array(n * 2); this.g = new Float32Array(n * 2);
@@ -37,15 +37,15 @@ export class Nome {
     this.ni = ix.length; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
-  // stessa inquadratura della foto (object-fit: cover)
-  misura(lato, W, H) {
-    const [x0, y0, x1, y1] = POSTO[lato], R = lato === 'o' ? 16 / 9 : 1 / 2, w = Math.max(W, H * R), h = w / R, X = (W - w) / 2, Y = (H - h) / 2;
+  // stessa inquadratura della foto (object-fit: cover); ingr: quanto la foto è ingrandita dal basso
+  misura(lato, W, H, sigla = 'arm', ingr = 1) {
+    const chiave = sigla === 'com' ? `c${lato}` : lato, [x0, y0, x1, y1] = POSTO[chiave], R = lato === 'o' ? 16 / 9 : 1 / 2, w = Math.max(W, H * R) * ingr, h = w / R, X = (W - w) / 2, Y = ingr > 1 ? H - (H + h / ingr) / 2 * ingr : (H - h) / 2;
     const nw = (x1 - x0) * w, nh = (y1 - y0) * h, m = nh * MARG, cw = nw + 2 * m, ch = nh + 2 * m; this.asp = cw / ch; this.m = [m / cw, m / ch];
     Object.assign(this.box.style, { left: `${X + x0 * w - m}px`, top: `${Y + y0 * h - m}px`, width: `${cw}px`, height: `${ch}px` });
     Object.assign(this.ombra.style, { left: `${this.m[0] * 100}%`, top: `${this.m[1] * 100}%`, width: `${100 - this.m[0] * 200}%`, height: `${100 - this.m[1] * 200}%` });
     const k = Math.min(devicePixelRatio || 1, 3); this.c.width = Math.round(cw * k); this.c.height = Math.round(ch * k);
-    if (lato !== this.lato) {
-      this.lato = lato; this.im = new Image(); this.im.src = `${this.base}nome-${lato}.webp`; this.ombra.src = `${this.base}nome-${lato}-ombra.webp`; const im = this.im, po = this.porte = new Image(); po.src = `${this.base}nome-${lato}-porte.webp`;
+    if (chiave !== this.chiave) {
+      this.chiave = chiave; this.im = new Image(); this.im.src = `${this.base}nome-${chiave}.webp`; this.ombra.src = `${this.base}nome-${chiave}-ombra.webp`; const im = this.im, po = this.porte = new Image(); po.src = `${this.base}nome-${chiave}-porte.webp`;
       this.pronto = Promise.all([im.decode(), po.decode()]).then(() => { if (im === this.im) { this.texture(); this.disegna(); } }, () => {});
     } else this.disegna();
   }
@@ -56,8 +56,8 @@ export class Nome {
       for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     });
   }
-  mostra(si) {
-    if (si === this.attivo) return; this.attivo = si; this.box.classList.toggle('su', si); document.documentElement.classList.toggle('nome-su', si);
+  mostra(si, dolce) {
+    if (si === this.attivo) return; this.attivo = si; this.box.classList.toggle('dolce', !!dolce); this.box.classList.toggle('su', si); document.documentElement.classList.toggle('nome-su', si);
     if (si) this.disegna(); else { this.d.fill(0); this.v.fill(0); }
   }
   // un'onda leggera da sinistra a destra: fa capire che il nome si può toccare

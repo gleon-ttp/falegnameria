@@ -102,7 +102,7 @@ def corr(b):
     x=cv2.cvtColor((b/255).astype(np.float32),cv2.COLOR_BGR2HSV); h=np.where(x[...,0]>180,x[...,0]-360,x[...,0]); d=np.clip(24-h,0,24)*np.clip((h+60)/25,0,1); f=np.clip(x[...,1]/.12,0,1)
     x[...,0]=(h+d*.85*f)%360; x[...,1]=np.clip(x[...,1]*(1+.028*d*f),0,1); return cv2.cvtColor(x,cv2.COLOR_HSV2BGR)*255
 def finale(i):
-    I=film(float(FINE[i])).astype(np.float32); L=cv2.imread(f"{'nn' if i>=RITORNO else 'nm'}{A}/n{i:03d}.png",-1)
+    I=film(float(FINE[i])).astype(np.float32); L=cv2.imread(f"{'nq' if i>=RITORNO else 'nm'}{A}/n{i:03d}.png",-1)
     if L is None or not L[...,3].any(): return I
     L=cv2.resize(L,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); a=L[...,3]/255; s=np.clip((i-RITORNO-10)/(VOLO+PASSO*6-10),0,1)
     if s>.3:                                         # ombra morbida sulla parete quando il nome si avvicina al mobile

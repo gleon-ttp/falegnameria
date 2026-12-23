@@ -41,7 +41,7 @@ for n,loc,sz,e,col in (('finestra',(-1.5,.2,.7),(1.1,1.7),30,(.96,.98,1)),('alto
     l=bpy.data.lights.new(n,'AREA'); l.shape='RECTANGLE'; l.size,l.size_y=sz; l.energy=e; l.color=col; o=bpy.data.objects.new(n,l); sc.collection.objects.link(o); o.visible_camera=False; rig.append((o,loc))
 import mathutils
 morb=lambda t:t*t*t*(t*(6*t-15)+10); cl=lambda t:float(np.clip(t,0,1))
-GR=(1.80/LARG); FIN=np.array([0,WY-.62+.02+PROF*k*GR-.012,2.204])   # sul mobile il nome cresce: largo 1,80 m, centrato
+GR=(1.42/LARG); FIN=np.array([0,WY-.62+.02+PROF*k*GR-.012,2.204])   # sul mobile il nome cresce: largo 1,80 m, centrato
 PORTE=[o for o in sc.objects if o.type=='MESH' and o.parent in pe[2:]]
 def posa(f):
     imposta(FINE[f]); cam.data.dof.use_dof=False; sc.view_settings.exposure=.45; bpy.context.view_layer.update(); C=np.array(cam.location); Rm=cam.matrix_world.to_3x3(); r_,u_,q=(np.array(Rm@Vector(v)) for v in ((1,0,0),(0,1,0),(0,0,-1)))
@@ -70,7 +70,7 @@ if FERMO:
     render(sc,RW,RH,96); c.max_bounces=3; c.use_light_tree=False; sc.render.image_settings.color_mode='RGBA'; sc.render.resolution_percentage=260 if A=='v' else 160; posa(N-1); [setattr(o,'hide_render',True) for o in PORTE]; q=riquadro(.012); sc.render.use_crop_to_border=True; json.dump(q,open(P+f'nome_{A}.json','w')); fai(f'nome_{A}.png'); print(q)
     c.samples=6; [setattr(o,'hide_render',True) for o in mie]; [(setattr(o,'hide_render',False),setattr(o,'is_holdout',False)) for o in PORTE]; fai(f'porte_{A}.png')
 else:
-    os.makedirs(P+'nn'+A,exist_ok=True)
+    os.makedirs(P+'nq'+A,exist_ok=True)
     for f in range(DA,AA,OGNI):
-        n=f'nn{A}/n{f:03d}.png'
+        n=f'nq{A}/n{f:03d}.png'
         if not os.path.exists(P+n): posa(f); riquadro(.01); fai(n)

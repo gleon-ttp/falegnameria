@@ -4,7 +4,7 @@ import numpy as np; from mobili import HA
 def pr(p): bpy.context.view_layer.update(); v=wc(sc,cam,Vector(p)); return [round(v.x,4),round(1-v.y,4)]
 if mode=='punti':
     out={}
-    for k,pp in (('arm',{'maniglia':(-.555,FA-.03,1.06),'interno':(.54,FA-.17,.46),'venatura':(-.82,FA,1.50)}),('com',{'cassetto':(.16,WY-.58,.475),'gambe':(-.19,WY-.45,.11),'venatura':(-.13,WY-.33,.58)})):
+    for k,pp in (('arm',{'maniglia':(-.555,FA-.03,1.06),'interno':(.54,FA-.17,.46),'venatura':(-.82,FA,1.50)}),('com',{'cassetto':(.16,WY-.58,.475),'gambe':(-.19,WY-.45,.11),'venatura':(-.20,WY-.47,.572)})):
         pezzo(k); render(sc,W,Hp,1); intero(k); out[k]={n:pr(p) for n,p in pp.items()}
     json.dump(out,open(f'punti_{A}.json','w')); print(out); sys.exit()
 RW,RH=(2600,1180) if A=='o' else (1200,1500); imposta(NA+NB-1); pezzo('arm'); guarda((-1.0,.95,1.38),(.05 if A=='o' else .10,WY-.42,1.13),22.5 if A=='o' else 35,None,16,.80)

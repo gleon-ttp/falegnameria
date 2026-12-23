@@ -34,7 +34,7 @@ section{position:relative}
 #scena,#foto,#foto img{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;object-fit:cover}
 #foto{opacity:0;transition:opacity .5s}#foto img{animation:svela .7s both}@keyframes svela{from{opacity:0}}
 .aperto #foto{opacity:1}
-#nome-legno{position:absolute;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}#nome-legno.su{visibility:visible;opacity:1;transition:none}#nome-legno img{position:absolute}#nome-legno canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#nome-legno div{position:absolute;inset:18% 5%;touch-action:none;cursor:grab}#nome-legno div:active{cursor:grabbing}
+#nome-legno{position:absolute;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}#nome-legno.su{visibility:visible;opacity:1;transition:none}#nome-legno.su.dolce{transition:opacity .35s}#nome-legno img{position:absolute}#nome-legno canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#nome-legno div{position:absolute;inset:18% 5%;touch-action:none;cursor:grab}#nome-legno div:active{cursor:grabbing}
 /* in orizzontale il nome in legno prende il posto del logo in alto */
 .logo{transition:opacity .3s,visibility .3s}@media(min-aspect-ratio:17/20){.nome-su #testata[data-tone=carta] .logo{opacity:0;visibility:hidden}}
 .velo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0a08b0,#0c0a0800 52%),linear-gradient(180deg,#0c0a0899,#0c0a0800 20%);opacity:var(--inizio,1)}
