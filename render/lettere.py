@@ -2,7 +2,7 @@
 uso: lettere.py o|v NOME [ogni quanti] [campioni] [da] [a] [scala%]   |   lettere.py o|v NOME fermo (il nome posato, ad alta risoluzione, per il tocco)"""
 import sys; a0=sys.argv; sys.argv=[a0[0],a0[1],'niente']; exec(open('film3.py').read())
 from tempi import *; NOME=a0[2]; FERMO=len(a0)>3 and a0[3]=='fermo'; num=lambda i,d:int(a0[i]) if len(a0)>i and not FERMO else d
-OGNI,SPP,DA,AA,PC=num(3,1),num(4,20),num(5,0),num(6,N),num(7,100); RW,RH=(1920,1080) if A=='o' else (1080,2160)
+OGNI,SPP,DA,AA,PC=num(3,1),num(4,20),num(5,0),num(6,N),num(7,100); RW,RH=(2560,1440) if A=='o' else (1080,2160)
 FONT=bpy.data.fonts.load(P+'young.ttf'); PROF,SM=.05,.0075
 def testo(s):
     cu=bpy.data.curves.new('n','FONT'); cu.body=s; cu.font=FONT; cu.extrude=PROF; cu.bevel_depth=SM; cu.bevel_resolution=5; cu.offset=-SM*.6; cu.resolution_u=32
@@ -70,7 +70,7 @@ if FERMO:
     render(sc,RW,RH,96); c.max_bounces=3; c.use_light_tree=False; sc.render.image_settings.color_mode='RGBA'; sc.render.resolution_percentage=260 if A=='v' else 160; posa(N-1); [setattr(o,'hide_render',True) for o in PORTE]; q=riquadro(.012); sc.render.use_crop_to_border=True; json.dump(q,open(P+f'nome_{A}.json','w')); fai(f'nome_{A}.png'); print(q)
     c.samples=6; [setattr(o,'hide_render',True) for o in mie]; [(setattr(o,'hide_render',False),setattr(o,'is_holdout',False)) for o in PORTE]; fai(f'porte_{A}.png')
 else:
-    os.makedirs(P+'nq'+A,exist_ok=True)
+    os.makedirs(P+'nh'+A,exist_ok=True)
     for f in range(DA,AA,OGNI):
-        n=f'nq{A}/n{f:03d}.png'
+        n=f'nh{A}/n{f:03d}.png'
         if not os.path.exists(P+n): posa(f); riquadro(.01); fai(n)

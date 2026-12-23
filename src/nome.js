@@ -63,7 +63,7 @@ export class Nome {
   // un'onda leggera da sinistra a destra: fa capire che il nome si può toccare
   invito() { if (this.fermo || !this.attivo) return; let k = 0; const t = setInterval(() => { if (!this.attivo || ++k > 9) { clearInterval(t); return; } this.spingi(this.asp * k / 10, 0.55, 0.32, (x, y, f) => [0, -0.62 * f]); }, 45); }
   // finché nessuno lo tocca, l'onda ripassa ogni tanto
-  chiama() { if (this.fermo) return; setTimeout(() => this.invito(), 600); const t = setInterval(() => { if (this.toccato) clearInterval(t); else if (!document.hidden && scrollY < innerHeight * 12) this.invito(); }, 4500); }
+  chiama() { if (this.fermo) return; setTimeout(() => this.invito(), 600); const t = setInterval(() => { if (this.toccato) clearInterval(t); else if (!document.hidden && scrollY < innerHeight * 0.6) this.invito(); }, 4500); }
   // x,y in altezze del riquadro; f = quanto il punto sente il dito
   spingi(x, y, r, fn) {
     const { p, v, asp } = this;

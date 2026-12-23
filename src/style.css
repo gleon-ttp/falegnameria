@@ -29,19 +29,18 @@ nav{display:flex;gap:28px;margin-left:auto}nav a{text-decoration:none;font-size:
 
 :root{--p:0}
 section{position:relative}
-#film{height:900vh;background:var(--notte)}
-.fisso{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#film{background:var(--notte)}
+.fisso{overflow:hidden}
 #scena,#foto,#foto img{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;object-fit:cover}
 #foto{opacity:0;transition:opacity .5s}#foto img{animation:svela .7s both}@keyframes svela{from{opacity:0}}
 .aperto #foto{opacity:1}
 #nome-legno{position:absolute;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}#nome-legno.su{visibility:visible;opacity:1;transition:none}#nome-legno.su.dolce{transition:opacity .35s}#nome-legno img{position:absolute}#nome-legno canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#nome-legno div{position:absolute;inset:18% 5%;touch-action:none;cursor:grab}#nome-legno div:active{cursor:grabbing}
 /* in orizzontale il nome in legno prende il posto del logo in alto */
 .logo{transition:opacity .3s,visibility .3s}@media(min-aspect-ratio:17/20){.nome-su #testata[data-tone=carta] .logo{opacity:0;visibility:hidden}}
-.velo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0a08b0,#0c0a0800 52%),linear-gradient(180deg,#0c0a0899,#0c0a0800 20%);opacity:var(--inizio,1)}
+.velo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0a08b0,#0c0a0800 52%),linear-gradient(180deg,#0c0a0899,#0c0a0800 20%)}
 .didascalia{position:absolute;inset:0;padding:clamp(96px,16vh,170px) var(--g) clamp(32px,7vh,72px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}.didascalia a{pointer-events:auto}
-#inizio{opacity:var(--inizio,1);translate:0 calc((1 - var(--inizio,1))*-40px)}#inizio.via{visibility:hidden}
+#inizio.via{visibility:hidden}
 #inizio h1{max-width:6.4em}.sotto{max-width:23em;display:grid;gap:24px;justify-items:start}.sotto p{font-size:20px}
-#mobile{position:absolute;bottom:0;left:0;height:120vh;width:1px}
 #pannello{position:absolute;right:max(3vw,20px);top:50%;width:min(400px,34vw);translate:40px -50%;opacity:0;visibility:hidden;transition:opacity .45s,translate .8s var(--ease),visibility .45s;background:var(--carta);color:var(--ink);border-radius:10px;padding:30px;display:grid;gap:20px;max-height:calc(100svh - 32px);overflow-y:auto}
 .aperto #pannello{opacity:1;visibility:visible;translate:0 -50%}
 #pannello h2{font-size:32px;line-height:1.05}#nota,#lnota{color:var(--ink2);font-size:16px;line-height:1.45}#nota{margin-top:-10px}
@@ -61,7 +60,7 @@ legend{font-weight:560;margin-bottom:8px;padding:0}
 svg path,svg circle{vector-effect:non-scaling-stroke}#punti svg,#vicino svg,.due svg,.confine svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .due{display:grid;grid-template-columns:auto 1fr;gap:8px}.due .linea{gap:8px;cursor:pointer}.due .linea:hover{background:#e4dfd6}.due svg{width:21px}#pannello .due .btn{padding:0 14px}
 #foto{transition:opacity .5s,scale .9s var(--ease)}.da-vicino #foto{scale:2.3}
-.da-vicino #pannello{opacity:0;visibility:hidden;pointer-events:none}.da-vicino #testata{opacity:0;pointer-events:none;visibility:hidden}.tocco .da-vicino #rivedi,.da-vicino #rivedi{visibility:hidden}
+.da-vicino #pannello{opacity:0;visibility:hidden;pointer-events:none}.da-vicino #testata{opacity:0;pointer-events:none;visibility:hidden}:root .da-vicino #rivedi,.da-vicino #rivedi{visibility:hidden}
 #vicino{position:absolute;inset:0;z-index:5;opacity:0;visibility:hidden;color:var(--ink);transition:opacity .4s,visibility .4s}#vicino.su{opacity:1;visibility:visible}
 #lente{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}#lente.mano{cursor:grabbing}#lente img{position:absolute;left:50%;top:50%;max-width:none;transition:transform .35s var(--ease);-webkit-user-select:none;user-select:none;will-change:transform}#lente.mano img{transition:none}#lente .entra{animation:entra .55s var(--ease) both}@keyframes entra{from{opacity:0;scale:.9}}
 #vicino button{cursor:pointer}#vchiudi,.ingrandisci button{width:48px;height:48px;padding:0;border:0;background:var(--carta);display:grid;place-items:center}#vicino svg{width:22px}
@@ -103,7 +102,6 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
  body{font-size:16px}nav{display:none}header{justify-content:space-between;padding-block:10px;gap:10px}
 }
 @media(max-aspect-ratio:17/20){
- #film{height:760vh}
  .velo{background:linear-gradient(180deg,#0c0a08a0,#0c0a0800 50%)}
  #inizio{justify-content:flex-start;gap:18px;padding-top:92px}#inizio h1{max-width:none}.sotto{gap:18px}.sotto p{font-size:18px}
  #pannello{left:12px;right:12px;top:auto;bottom:12px;width:auto;translate:0 40px;padding:18px;gap:12px;max-height:62svh}.aperto #pannello{translate:0}
@@ -127,18 +125,18 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
  #testata[data-tone=carta] .btn{visibility:hidden}  /* coprirebbe il titolo del pannello, che ha già il suo pulsante */
  #nota{display:none}#pannello{gap:10px;padding:14px 18px}#legni label{font-size:12px}#legni i{height:36px}#lnota{font-size:14px}
 }
-/* a dito il viaggio è un video: un solo schermo, niente scorrimento legato alle immagini */
+/* il viaggio è un video: un solo schermo, niente scorrimento legato alle immagini */
 #salta,#rivedi{display:none}
-.tocco #film,.tocco .fisso{height:100vh;height:100svh}.tocco .fisso{position:relative}.tocco #mobile{height:0}
-.tocco #scena,.tocco #foto,.tocco #foto img{height:100%}
-.tocco #inizio,.tocco .velo{transition:opacity .6s,translate .8s var(--ease)}.tocco .suona #inizio,.tocco .suona .velo,.tocco .aperto #inizio,.tocco .aperto .velo{opacity:0}.tocco .suona #inizio{translate:0 -40px;pointer-events:none}
-.tocco .corre #inizio .btn{opacity:.6}
-.tocco #ritorno{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.tocco .torna #ritorno{visibility:visible}
-.tocco .torna #inizio,.tocco .torna .velo{opacity:0;transition:none}
-.tocco .aperto #rivedi{display:block;position:absolute;left:var(--g);bottom:20px;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
-@media(max-aspect-ratio:17/20){.tocco .aperto #rivedi{top:72px;bottom:auto}}
-.tocco .corre #salta{display:block;position:absolute;right:var(--g);bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#film{height:320vh}}
+:root #film,:root .fisso{height:100vh;height:100svh}:root .fisso{position:relative}#mobile{position:absolute;bottom:0;left:0;height:0;width:1px}
+:root #scena,:root #foto,:root #foto img{height:100%}
+:root #inizio,:root .velo{transition:opacity .6s,translate .8s var(--ease)}:root .suona #inizio,:root .suona .velo,:root .aperto #inizio,:root .aperto .velo{opacity:0}:root .suona #inizio{translate:0 -40px;pointer-events:none}
+:root .corre #inizio .btn{opacity:.6}
+:root #ritorno{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}:root .torna #ritorno{visibility:visible}
+:root .torna #inizio,:root .torna .velo{opacity:0;transition:none}
+:root .aperto #rivedi{display:block;position:absolute;left:var(--g);bottom:20px;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
+@media(max-aspect-ratio:17/20){:root .aperto #rivedi{top:72px;bottom:auto}}
+:root .corre #salta{display:block;position:absolute;right:var(--g);bottom:max(20px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0c0a08a6;color:#fff;font:inherit}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:345px){.due .linea svg{display:none}#legni label{font-size:11px}#testata .btn{padding-inline:12px;font-size:14px}}
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:860px){#vtesto{display:none}}
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:720px){#lnota{display:none}#pannello{padding:12px 14px;width:37vw}#pannello h2{font-size:21px}#legni label{font-size:11px;letter-spacing:-.02em}.due .btn,.due .linea,#pannello .due .btn{padding-inline:8px;font-size:13px}}

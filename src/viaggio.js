@@ -1,11 +1,11 @@
-// Telefoni e tablet: lo stesso viaggio come video, decodificato dal chip dedicato.
-// Parte con un tocco o con la prima passata del dito e arriva da solo all'armadio.
-// Dall'armadio, tirando verso il basso, un secondo video lo riporta all'inizio.
+// Il viaggio è un video, decodificato dal chip dedicato: va avanti da solo e non dipende dalla velocità del dito o della rotella.
+// Parte con un clic, un tocco, la prima passata del dito, il primo scatto di rotella o un tasto freccia, e arriva da solo all'armadio.
+// Dall'armadio, tirando verso il basso o con la rotella in su, un secondo video lo riporta all'inizio.
 function video() { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true; return v; }
 
 export class Viaggio {
-  constructor(sezione, canvas, base, { fermo, fine, inizio }) {
-    this.base = base; this.sez = sezione; this.stato = 'inizio'; this.fine = fine; this.inizio = inizio; this.fermo = fermo;
+  constructor(sezione, canvas, base, { fermo, dita, fine, inizio }) {
+    this.base = base; this.sez = sezione; this.stato = 'inizio'; this.fine = fine; this.inizio = inizio; this.fermo = fermo; this.dita = dita;
     const v = this.v = video(), w = this.w = video(); v.id = 'scena'; w.id = 'ritorno'; w.setAttribute('aria-hidden', 'true');
     v.setAttribute('role', 'img'); v.setAttribute('aria-label', canvas.getAttribute('aria-label')); canvas.replaceWith(v); v.after(w);
     v.addEventListener('ended', () => this.finisci());
@@ -29,7 +29,22 @@ export class Viaggio {
     }, { passive: false });
     sezione.addEventListener('touchend', () => { if (this.stato === 'corre' && v.paused && !v.ended && v.src) this.suona(); });
     let mosso = 0; addEventListener('scroll', () => { mosso = performance.now(); }, { passive: true });
-    sezione.addEventListener('wheel', (e) => { if (this.stato === 'fine') { if (scrollY <= 0 && e.deltaY < -8 && performance.now() - mosso > 500) this.torna(); } else if (this.stato === 'torna') e.preventDefault(); else if (scrollY < 4 && e.deltaY > 0) { e.preventDefault(); this.parti(); } }, { passive: false });
+    // rotella e trackpad: un gesto fa partire il video, il resto della corsa non conta; arrivati all'armadio la pagina scorre dal gesto successivo
+    let rota = 0, spinta = 0; const ferma = (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
+    sezione.addEventListener('wheel', (e) => {
+      const t = e.timeStamp, nuovo = t - rota > 400 || (this.stato === 'fine' && t - this.arrivo > 1800); rota = t; if (e.ctrlKey) return;
+      if (this.stato === 'fine') {
+        if (nuovo) { this.libero = true; spinta = 0; }
+        if (!this.libero) { ferma(e); return; }
+        if (scrollY <= 0 && e.deltaY < 0) { ferma(e); if (t - mosso > 500 && (spinta -= e.deltaY) > 60) { spinta = 0; this.torna(); } }
+      } else if (this.stato === 'torna') ferma(e);
+      else if (scrollY < 4 && (this.stato === 'corre' || e.deltaY > 0)) { ferma(e); if (this.stato === 'inizio' && nuovo) this.parti(); }
+    }, { passive: false });
+    addEventListener('keydown', (e) => {
+      if (scrollY > 4 || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,button,a,[role=dialog]')) return;
+      const giu = ['ArrowDown', 'PageDown', ' '].includes(e.key), su = ['ArrowUp', 'PageUp'].includes(e.key); if (!giu && !su) return;
+      if (this.stato === 'corre' || this.stato === 'torna') e.preventDefault(); else if (this.stato === 'inizio' && giu) { e.preventDefault(); if (!e.repeat) this.parti(); } else if (this.stato === 'fine' && (su || e.repeat)) { e.preventDefault(); if (su && !e.repeat) this.torna(); }
+    });
     document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (this.stato === 'corre' && v.paused) this.suona(); if (this.stato === 'torna') this.daCapo(); });
   }
   misura() {
@@ -37,7 +52,14 @@ export class Viaggio {
     if (this.stato === 'corre') this.finisci(); else if (this.stato === 'torna') this.daCapo();
     this.indietro = null;
     this.v.poster = `${this.base}${lato}/000.webp`;
-    if (!this.fermo) { this.pronto = this.carica(this.v, lato); this.pronto.catch(() => {}); }
+    if (!this.fermo) { this.pronto = this.fino().then((hd) => this.carica(this.v, hd ? `${lato}-hd` : lato)); this.pronto.catch(() => {}); }
+  }
+  // schermi grandi: la versione in alta definizione, se il computer la regge e la linea è buona
+  async fino() {
+    this.hd = false; const c = navigator.connection; if (this.dita || this.lato !== 'o' || innerWidth * (devicePixelRatio || 1) < 1250 || c?.saveData || c?.downlink < 5) return false;
+    const tipo = 'video/mp4; codecs="avc1.640033"'; if (!this.v.canPlayType(tipo)) return false;
+    try { const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: tipo, width: 2560, height: 1440, bitrate: 2e7, framerate: 60 } }); this.hd = r.supported && r.smooth; } catch { this.hd = true; }
+    return this.hd;
   }
   // tutto in memoria prima di partire: durante il viaggio la rete non conta più
   carica(v, nome) {
@@ -48,7 +70,7 @@ export class Viaggio {
     });
   }
   // il video di ritorno si scarica solo quando può servire, cioè arrivati all'armadio
-  prepara() { if (!this.indietro && !this.fermo) { this.indietro = this.carica(this.w, `${this.lato}-ritorno`); this.indietro.catch(() => { this.indietro = null; }); } return this.indietro; }
+  prepara() { if (!this.indietro && !this.fermo) { this.indietro = this.carica(this.w, `${this.lato}${this.hd ? '-hd' : ''}-ritorno`); this.indietro.catch(() => { this.indietro = null; }); } return this.indietro; }
   async torna() {
     if (this.stato !== 'fine') return; this.stato = 'torna';
     if (this.fermo) { this.daCapo(); return; }
@@ -69,10 +91,10 @@ export class Viaggio {
     if (this.stato !== 'inizio') return; this.stato = 'corre';
     if (this.fermo) { this.finisci(); return; }
     this.sez.classList.add('corre');
-    const limite = new Promise((_, no) => setTimeout(no, 8000));
+    const limite = new Promise((_, no) => setTimeout(no, 12000));
     try { await Promise.race([this.pronto, limite]); } catch { this.finisci(); return; }
     if (this.stato === 'corre') this.suona();
   }
   suona() { this.v.play().then(() => this.sez.classList.add('suona'), (e) => { if (e.name !== 'AbortError') this.finisci(); }); }
-  finisci() { if (this.stato === 'fine') return; this.stato = 'fine'; this.sez.classList.remove('corre', 'suona'); this.fine(); this.pausa = setTimeout(() => this.v.pause(), 600); setTimeout(() => this.stato === 'fine' && this.prepara(), 1200); }
+  finisci() { if (this.stato === 'fine') return; this.stato = 'fine'; this.libero = false; this.arrivo = performance.now(); this.sez.classList.remove('corre', 'suona'); this.fine(); this.pausa = setTimeout(() => this.v.pause(), 600); setTimeout(() => this.stato === 'fine' && this.prepara(), 1200); }
 }

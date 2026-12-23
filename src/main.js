@@ -1,6 +1,5 @@
 import Lenis from 'lenis';
 import { DITTA } from './config.js';
-import { Film } from './film.js';
 import { Viaggio } from './viaggio.js';
 import { Nome } from './nome.js';
 import { Vicino } from './vicino.js';
@@ -15,22 +14,21 @@ for (const el of document.querySelectorAll('[data-ditta]')) {
   if (k === 'email') el.href = `mailto:${DITTA[k]}`;
 }
 
-// a dito: niente scorrimento artificiale e viaggio in video
+// a dito: niente scorrimento artificiale
 const tocco = matchMedia('(pointer:coarse)').matches;
-document.documentElement.classList.toggle('tocco', tocco);
 const lenis = reduced || tocco ? null : new Lenis({ lerp: 0.09 });
-const vai = (el) => (lenis ? lenis.scrollTo(el, el.id === 'mobile' ? { duration: 5, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) } : {}) : el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+const vai = (el) => (lenis ? lenis.scrollTo(el) : el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
   e.preventDefault();
-  if (tocco && el.id === 'film') { vai(el); film.torna(); return; }
-  if (tocco && el.id === 'mobile') { vai(sezFilm); if (a.classList.contains('skip')) film.finisci(); else film.parti(); return; }
+  if (el.id === 'film') { vai(el); film.torna(); return; }
+  if (el.id === 'mobile') { vai(sezFilm); if (a.classList.contains('skip')) film.finisci(); else film.parti(); return; }
   vai(el);
 });
 
 /* ---------- il piano sequenza ---------- */
-const radice = document.documentElement, sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
+const sezFilm = $('film'), base = `${import.meta.env.BASE_URL}film/`;
 const nome = new Nome($('foto'), base, reduced); let invitato = false;
 // Le misure sono quelle della foto ferma (offset), non di quella ancora in movimento.
 // dopo: millisecondi da aspettare, finché la foto ha finito di cambiare o di tornare indietro
@@ -43,24 +41,8 @@ function posaNome(dopo = 0) {
   if (!attesaNome) nome.mostra(true);
   if (!invitato) { invitato = true; nome.chiama(); }
 }
-const film = tocco
-  ? new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } })
-  : new Film($('scena'), base);
-const tra = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-let corso = 0, aperto = false;
-function racconta(dt) {
-  const r = sezFilm.getBoundingClientRect(), h = innerHeight;
-  if (r.bottom < 0) return;
-  // l'ultimo schermo e mezzo è fermo: si sceglie il mobile
-  const meta = tra(-r.top, 0, r.height - h * 2.1);
-  corso = reduced ? (meta < 0.5 ? 0 : 1) : corso + (meta - corso) * Math.min(1, dt * 9);
-  if (Math.abs(meta - corso) < 0.0004) corso = meta;
-  film.mostra(corso);
-  const ini = 1 - tra(corso, 0.02, 0.1); radice.style.setProperty('--inizio', ini); $('inizio').classList.toggle('via', ini === 0);
-   const ora = corso > 0.985;
-  if (ora !== aperto) { aperto = ora; sezFilm.classList.toggle('aperto', ora); $('pannello').inert = !ora; posaNome(); }
-  if (corso > 0.55) foto();
-}
+const film = new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, dita: tocco, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } });
+let aperto = false;
 
 /* ---------- mobile e legno ---------- */
 const MOBILI = {
@@ -93,7 +75,7 @@ $('pannello').addEventListener('submit', (e) => e.preventDefault());
 $('chiedi').addEventListener('click', () => { stato.scelto = true; progetto(); });
 mostra();
 const vicino = new Vicino({ base, stato, sigla: () => MOBILI[stato.id].sigla, lato: () => film.lato, legni: Object.entries(LEGNI).map(([k, e]) => [k, e[0]]), scegli(k) { const i = $(`legno-${k}`); i.checked = true; i.dispatchEvent(new Event('input', { bubbles: true })); }, cambia(si) { if (si) lenis?.stop(); else lenis?.start(); posaNome(si ? 0 : 750); } });
-if (tocco) sezFilm.addEventListener('touchstart', () => foto(), { once: true, passive: true });
+for (const t of ['touchstart', 'pointermove', 'wheel', 'keydown']) addEventListener(t, () => foto(), { once: true, passive: true });   // la foto finale si prepara prima dell'arrivo
 
 /* ---------- le stanze ---------- */
 const STANZE = [
@@ -146,14 +128,12 @@ $('richiesta').addEventListener('submit', (e) => {
 
 /* ---------- ciclo ---------- */
 const testata = $('testata'), su = (el) => { const q = el.getBoundingClientRect(); return q.top <= 40 && q.bottom > 60; };
-let ultimo = performance.now(), yPrima = 0;
+let yPrima = 0;
 addEventListener('resize', () => { film.misura(); if (aperto) foto(); if (vicino.aperto) vicino.stendi(); posaNome(); });
 function giro(now) {
   requestAnimationFrame(giro);
   lenis?.raf(now);
-  const dt = Math.min(0.1, (now - ultimo) / 1000); ultimo = now;
   if (Math.abs(scrollY - yPrima) > 6) { testata.classList.toggle('via', scrollY > yPrima && scrollY > 120); yPrima = scrollY; }
   testata.dataset.tone = (aperto && sezFilm.getBoundingClientRect().bottom > 60) || su($('metodo')) ? 'carta' : 'chiaro';
-  if (!tocco) racconta(dt);
 }
 requestAnimationFrame(giro);
