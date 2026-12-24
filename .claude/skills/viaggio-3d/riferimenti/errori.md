@@ -1,0 +1,18 @@
+# Errori già fatti, da non ripetere
+
+| Sintomo | Causa | Regola |
+|---|---|---|
+| Va a scatti | immagini fatte avanzare dallo scorrimento | video vero che parte da solo, scaricato tutto prima, su ogni dispositivo |
+| Sfocato su PC | 1600 px molto compressi | 2560×1440, H.264 crf 19 e livello 5.1 da PC; 1080p su tablet; 1008×2016 livello 4.2 su telefono |
+| Alone sui bordi | fotogrammi stimati dove il movimento è ampio | calcolare davvero il tratto iniziale e veloce (passo 1); stimare il movimento a 1280 px, mai a piena misura |
+| Salto quando il film diventa foto | foto finale diversa dall'ultimo fotogramma | la foto è l'ultimo fotogramma, qualità webp 84 o più |
+| Nome e "+" fuori posto dopo uno zoom | misure prese durante l'animazione | usare `offsetWidth`, non `getBoundingClientRect`, mentre qualcosa si muove |
+| Il cassetto passa attraverso l'anta | tempi uguali | prima si apre, poi esce |
+| Colori rossi o viola nel legno | texture più AgX | correggere la tinta (`tinta.py`), confrontando con una foto vera |
+| La rotella spinge via la pagina | il gesto continua dopo l'arrivo | bloccare fino a un gesto nuovo (già in `viaggio.js`) |
+| Linea lenta, il film salta | video HD troppo pesante | si passa da soli al leggero (già in `viaggio.js`) |
+| Processo ucciso | tre rendering insieme | massimo due, circa 1-4 GB l'uno; mai montare il film mentre girano |
+| Calcolo rifatto più volte | modifiche chieste a film finito | far approvare immagini ferme e anteprima prima |
+| "Troppo finto, grezzo" | oggetti grezzi al primo piano | partire già da materiale bello e lavorato |
+| La persona pensa sia tutto fermo | ore senza notizie | dire l'orario previsto, e riscriverle se slitta |
+| Pagina vecchia dopo la pubblicazione | memoria del browser | dire di ricaricare con Ctrl+F5 |
