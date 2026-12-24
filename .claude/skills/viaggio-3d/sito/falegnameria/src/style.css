@@ -140,3 +140,4 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
 @media(max-width:345px){.due .linea svg{display:none}#legni label{font-size:11px}#testata .btn{padding-inline:12px;font-size:14px}}
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:860px){#vtesto{display:none}}
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:720px){#lnota{display:none}#pannello{padding:12px 14px;width:37vw}#pannello h2{font-size:21px}#legni label{font-size:11px;letter-spacing:-.02em}.due .btn,.due .linea,#pannello .due .btn{padding-inline:8px;font-size:13px}}
+#carico{position:absolute;left:0;right:0;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);margin:auto;width:max-content;max-width:90vw;padding:12px 18px;border-radius:6px;background:#0c0a08c7;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none}#carico:empty{display:none}

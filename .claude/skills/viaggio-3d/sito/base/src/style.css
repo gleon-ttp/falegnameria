@@ -16,3 +16,4 @@ h1{font-size:clamp(44px,6.2vw,88px);line-height:1;letter-spacing:-.03em;max-widt
 #lavori,#contatti{min-height:80vh;padding:clamp(64px,10vw,140px) var(--g)}
 @media(max-aspect-ratio:17/20){.velo{background:linear-gradient(180deg,#0c0a08a0,#0c0a0800 50%)}#testata nav{display:none}#testata .btn{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#carico{position:absolute;left:0;right:0;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);margin:auto;width:max-content;max-width:90vw;padding:12px 18px;border-radius:6px;background:#0c0a08c7;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none}#carico:empty{display:none}

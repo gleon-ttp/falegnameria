@@ -10,6 +10,7 @@
 | Il cassetto passa attraverso l'anta | tempi uguali | prima si apre, poi esce |
 | Colori rossi o viola nel legno | texture più AgX | correggere la tinta (`tinta.py`), confrontando con una foto vera |
 | La rotella spinge via la pagina | il gesto continua dopo l'arrivo | bloccare fino a un gesto nuovo (già in `viaggio.js`) |
+| Scorrendo si salta all'arrivo senza film | il telefono in risparmio energetico vieta l'avvio, o lo scaricamento fallisce o tarda, e la pagina rinunciava | mai saltare: aspettare un tocco vero, riprovare, dire a che punto è (già in `viaggio.js`; provare con `verifiche/blocco.cjs`) |
 | Linea lenta, il film salta | video HD troppo pesante | si passa da soli al leggero (già in `viaggio.js`) |
 | Processo ucciso | tre rendering insieme | massimo due, circa 1-4 GB l'uno; mai montare il film mentre girano |
 | Calcolo rifatto più volte | modifiche chieste a film finito | far approvare immagini ferme e anteprima prima |

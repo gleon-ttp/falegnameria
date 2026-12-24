@@ -26,6 +26,7 @@ cd LAVORO; v/bin/python motore.py scena.py o provini     # o = PC (2560x1440), v
 v/bin/python motore.py scena.py o anteprima
 bash coda.sh scena.py "o v" 12 2           # riprende da dove era; ultimo numero: 1 tutti veri, 2 uno sì e uno no
 v/bin/python monta.py o 6.5 SITO/public/film ; v/bin/python monta.py v 6.5 SITO/public/film
+bash leggeri.sh master_o.mp4 master_v.mp4 SITO/public/film/video     # versioni leggere, obbligatorie
 ```
 `LAVORO` fuori dal progetto: pesa più di 1 GB e non va salvato su GitHub. Copiare però nel progetto il file della scena, altrimenti il film non si può più rifare.
 
@@ -37,6 +38,7 @@ Leggere `riferimenti/errori.md` prima di cominciare la scena e di nuovo prima di
 node verifiche/pc.cjs URL                       # rotella, tasti, pulsanti, menu, ritorno
 node verifiche/hd.cjs URL public/film/video     # quale video sceglie ogni schermo
 node verifiche/lenta.cjs CARTELLA_COSTRUITA public/film/video   # linea lenta
+node verifiche/blocco.cjs URL                   # avvio vietato, rete che fallisce: il film deve partire lo stesso
 node verifiche/v.cjs URL                        # telefono e iPad: fluidità (persi = fotogrammi saltati)
 ```
 Misurare i fotogrammi persi a processore libero, un controllo alla volta: insieme ad altri lavori i numeri non valgono. Obiettivo: meno di 5 su 391. Guardare con gli occhi il primo, l'ultimo e una ventina di fotogrammi in mezzo. Dopo la pubblicazione ripetere sull'indirizzo pubblico.
