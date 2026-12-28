@@ -141,9 +141,16 @@ footer{position:relative;padding:26px var(--g) 30px;display:flex;flex-wrap:wrap;
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:860px){#vtesto{display:none}}
 @media(min-aspect-ratio:17/20) and (max-height:480px) and (max-width:720px){#lnota{display:none}#pannello{padding:12px 14px;width:37vw}#pannello h2{font-size:21px}#legni label{font-size:11px;letter-spacing:-.02em}.due .btn,.due .linea,#pannello .due .btn{padding-inline:8px;font-size:13px}}
 #carico{position:absolute;left:0;right:0;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);margin:auto;width:max-content;max-width:90vw;padding:12px 18px;border-radius:6px;background:#0c0a08c7;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none}#carico:empty{display:none}
-/* le scritte sopra il film: testo in dati.js */
-#dati{position:absolute;inset:auto 0 0;margin:0;padding:0 var(--g) clamp(34px,7vh,72px);height:min(46%,460px);list-style:none;color:#fff;pointer-events:none;background:linear-gradient(0deg,#0c0a08d0,#0c0a088a 45%,#0c0a0800);opacity:0;transition:opacity .25s}.dati #dati{opacity:1}
-#dati li{position:absolute;left:var(--g);bottom:clamp(34px,7vh,72px);opacity:0;translate:0 26px;transition:opacity .12s,translate 0s .12s}#dati li.ora{opacity:1;translate:0;transition:opacity .16s,translate .5s var(--ease)}
-#dati b{display:block;font-size:clamp(84px,12vw,190px);line-height:.86;font-weight:600;letter-spacing:-.05em;margin-left:-.04em}#dati span{display:block;margin-top:14px;font-size:clamp(22px,2vw,32px);line-height:1.15;font-weight:520}
+#tela{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.tela #tela{visibility:visible}
+/* le targhette sopra il film: testo in dati.js. Nascono piccole nel punto in cui va la cinepresa, vengono avanti, si posano; uscendo passano oltre chi guarda */
+#dati{position:absolute;inset:0;margin:0;padding:0;list-style:none;color:#fff;pointer-events:none;overflow:hidden}
+#dati::before{content:'';position:absolute;inset:auto 0 0;height:min(50%,480px);background:linear-gradient(0deg,#0c0a08c7,#0c0a0880 50%,#0c0a0800);opacity:0;transition:opacity .35s}.dati #dati::before{opacity:1}
+#dati li{position:absolute;inset:0;transform-origin:50% 46%;opacity:0;visibility:hidden}
+#dati li.ora{visibility:visible;animation:targa-su .75s var(--ease) both}#dati li.via{visibility:visible;animation:targa-via .3s cubic-bezier(.5,0,.9,.4) both}
+@keyframes targa-su{from{opacity:0;transform:scale(.12)}35%{opacity:1}to{opacity:1;transform:none}}@keyframes targa-via{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.7)}}
+#dati p{position:absolute;left:var(--g);bottom:clamp(40px,9vh,92px);display:flex;align-items:baseline;gap:.28em;padding-bottom:.3em;font-size:clamp(28px,3.4vw,56px);font-weight:560;font-stretch:104%;letter-spacing:-.028em;line-height:1;white-space:nowrap}#dati b{font-size:2.1em;font-weight:inherit;letter-spacing:-.04em;line-height:.8}
+/* due linee: una piena sotto la scritta, una sottile che arriva dopo e la supera */
+#dati p::before,#dati p::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:#fff;transform-origin:0 50%}#dati p::after{bottom:-9px;height:1px;width:calc(100% + 1.6em)}
+#dati .ora p::before{animation:linea .6s .22s var(--ease) both}#dati .ora p::after{animation:linea .8s .34s var(--ease) both}@keyframes linea{from{transform:scaleX(0)}}
 #esempio{position:absolute;right:var(--g);top:92px;color:#fff;background:#0c0a08a6;padding:5px 10px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .25s}.dati #esempio{opacity:1}
-@media(max-aspect-ratio:17/20){#dati li{bottom:max(84px,calc(env(safe-area-inset-bottom) + 72px))}#esempio{top:76px}}
+@media(max-aspect-ratio:17/20){#dati p{bottom:max(100px,calc(env(safe-area-inset-bottom) + 88px));flex-direction:column;align-items:flex-start;gap:.32em;font-size:clamp(25px,7.4vw,40px)}#dati b{font-size:3em}#esempio{top:76px}}

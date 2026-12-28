@@ -37,6 +37,7 @@ Leggere `riferimenti/errori.md` prima di cominciare la scena e di nuovo prima di
 ```
 node verifiche/pc.cjs URL                       # rotella, tasti, pulsanti, menu, ritorno
 node verifiche/peso.cjs URL ; node verifiche/peso.cjs URL lenta   # formato e MB per dispositivo, linea lenta
+node verifiche/auto.cjs URL                     # parte da solo, anche dove i video sono vietati, senza avvisi
 node verifiche/scr.cjs URL                      # le scritte sopra il film, una schermata ciascuna
 node verifiche/blocco.cjs URL                   # avvio vietato, rete che fallisce: il film deve partire lo stesso
 node verifiche/v.cjs URL                        # telefono e iPad: fluidità (persi = fotogrammi saltati)
@@ -48,7 +49,7 @@ Il browser di prova non legge l'HEVC (iPhone, Mac): lì ripiega sull'H.264. La p
 Una visita intera deve stare intorno a 6 MB su PC e 4 MB su telefono: gli hosting fanno pagare o limitano il traffico. Non tornare all'H.264 pesante: a occhio l'AV1 a crf 42 è uguale e pesa un quinto.
 
 ## Scritte sopra il film
-Il film racconta anche l'azienda: 4-5 dati (anni, macchine, materiali, clienti, provenienza), ognuno sulla scena che lo spiega. Stanno in `src/dati.js`, **mai dentro il video**: cambiarne una non costa un calcolo. Numero grande e al massimo 4 parole, circa un secondo l'una, niente scritte mentre c'è il nome 3D. I numeri li dà l'azienda; finché sono inventati `ESEMPIO = true` mostra "Dati di esempio" e la pagina resta su un indirizzo di prova con `noindex`.
+Il film racconta anche l'azienda: 2 dati, al massimo 3 (con 5 non si fa in tempo a leggerli), come targhette sottolineate che vengono avanti dal punto in cui va la cinepresa, nel carattere del sito. Stanno in `src/dati.js`, **mai dentro il video**: cambiarne una non costa un calcolo. Numero grande e al massimo 4 parole, almeno un secondo e mezzo l'una, niente scritte mentre c'è il nome 3D. I numeri li dà l'azienda; finché sono inventati `ESEMPIO = true` mostra "Dati di esempio" e la pagina resta su un indirizzo di prova con `noindex`.
 
 ## Licenze
 Solo materiale Poly Haven (CC0) e Pexels/Unsplash, senza marchi in vista. Foto e telefono provvisori vanno dichiarati alla persona.

@@ -17,4 +17,5 @@
 | "Troppo finto, grezzo" | oggetti grezzi al primo piano | partire già da materiale bello e lavorato |
 | La persona pensa sia tutto fermo | ore senza notizie | dire l'orario previsto, e riscriverle se slitta |
 | Sito troppo pesante, traffico finito | 30 MB a visita in H.264 | `comprimi.sh`; controllare con `verifiche/peso.cjs` |
+| Compare "Tocca per far partire il film" | Il risparmio energetico vieta l'avvio dei video | `proietta.js` disegna i fotogrammi su una tela, senza permesso. Il film deve partire da solo dopo 2 secondi, col pulsante o scorrendo: mai chiedere un tocco in più |
 | Pagina vecchia dopo la pubblicazione | memoria del browser | dire di ricaricare con Ctrl+F5 |
