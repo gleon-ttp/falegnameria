@@ -4,6 +4,7 @@ import { Viaggio } from './viaggio.js';
 import { Nome } from './nome.js';
 import { Vicino } from './vicino.js';
 import { fasi } from './fasi.js';
+import { scritte } from './scritte.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -41,7 +42,7 @@ function posaNome(dopo = 0) {
   if (!attesaNome) nome.mostra(true);
   if (!invitato) { invitato = true; nome.chiama(); }
 }
-const film = new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, dita: tocco, fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } });
+const film = new Viaggio(sezFilm, $('scena'), base, { fermo: reduced, dita: tocco, passo: scritte(sezFilm.querySelector('.fisso')), fine() { aperto = true; foto(); posaNome(); sezFilm.classList.add('aperto'); $('pannello').inert = false; $('inizio').classList.add('via'); }, inizio() { aperto = false; vicino.chiudi(); posaNome(); sezFilm.classList.remove('aperto'); $('pannello').inert = true; $('inizio').classList.remove('via'); } });
 let aperto = false;
 
 /* ---------- mobile e legno ---------- */

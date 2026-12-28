@@ -5,6 +5,8 @@ Indispensabile
 - Che cosa vendono di più: è il prodotto su cui finisce il film.
 - 5-10 foto vere, anche dal telefono, di quel prodotto e del luogo di lavoro. Per rifarlo fedele servono frontale, tre quarti, un dettaglio del materiale e le misure.
 
+- 4-5 dati veri da scrivere sopra il film: anni di attività, persone, macchine, materiali, clienti o lavori fatti, certificazioni.
+
 Utile
 - 2-3 siti o video che piacciono, e uno che non piace.
 - I tre passaggi del lavoro di cui vanno fieri.

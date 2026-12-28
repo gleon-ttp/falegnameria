@@ -3,7 +3,7 @@
 | Sintomo | Causa | Regola |
 |---|---|---|
 | Va a scatti | immagini fatte avanzare dallo scorrimento | video vero che parte da solo, scaricato tutto prima, su ogni dispositivo |
-| Sfocato su PC | 1600 px molto compressi | 2560×1440, H.264 crf 19 e livello 5.1 da PC; 1080p su tablet; 1008×2016 livello 4.2 su telefono |
+| Sfocato su PC | 1600 px molto compressi | 2560×1440, in AV1 o HEVC da PC; 1080p su tablet; 1008×2016 su telefono |
 | Alone sui bordi | fotogrammi stimati dove il movimento è ampio | calcolare davvero il tratto iniziale e veloce (passo 1); stimare il movimento a 1280 px, mai a piena misura |
 | Salto quando il film diventa foto | foto finale diversa dall'ultimo fotogramma | la foto è l'ultimo fotogramma, qualità webp 84 o più |
 | Nome e "+" fuori posto dopo uno zoom | misure prese durante l'animazione | usare `offsetWidth`, non `getBoundingClientRect`, mentre qualcosa si muove |
@@ -16,4 +16,5 @@
 | Calcolo rifatto più volte | modifiche chieste a film finito | far approvare immagini ferme e anteprima prima |
 | "Troppo finto, grezzo" | oggetti grezzi al primo piano | partire già da materiale bello e lavorato |
 | La persona pensa sia tutto fermo | ore senza notizie | dire l'orario previsto, e riscriverle se slitta |
+| Sito troppo pesante, traffico finito | 30 MB a visita in H.264 | `comprimi.sh`; controllare con `verifiche/peso.cjs` |
 | Pagina vecchia dopo la pubblicazione | memoria del browser | dire di ricaricare con Ctrl+F5 |

@@ -26,7 +26,7 @@ cd LAVORO; v/bin/python motore.py scena.py o provini     # o = PC (2560x1440), v
 v/bin/python motore.py scena.py o anteprima
 bash coda.sh scena.py "o v" 12 2           # riprende da dove era; ultimo numero: 1 tutti veri, 2 uno sì e uno no
 v/bin/python monta.py o 6.5 SITO/public/film ; v/bin/python monta.py v 6.5 SITO/public/film
-bash leggeri.sh master_o.mp4 master_v.mp4 SITO/public/film/video     # versioni leggere, obbligatorie
+bash comprimi.sh master_o.mp4 master_v.mp4 SITO/public/film/video   # AV1, HEVC, H.264: circa 15 minuti
 ```
 `LAVORO` fuori dal progetto: pesa più di 1 GB e non va salvato su GitHub. Copiare però nel progetto il file della scena, altrimenti il film non si può più rifare.
 
@@ -36,13 +36,19 @@ bash leggeri.sh master_o.mp4 master_v.mp4 SITO/public/film/video     # versioni 
 Leggere `riferimenti/errori.md` prima di cominciare la scena e di nuovo prima di pubblicare. Poi, con la pagina servita in locale:
 ```
 node verifiche/pc.cjs URL                       # rotella, tasti, pulsanti, menu, ritorno
-node verifiche/hd.cjs URL public/film/video     # quale video sceglie ogni schermo
-node verifiche/lenta.cjs CARTELLA_COSTRUITA public/film/video   # linea lenta
+node verifiche/peso.cjs URL ; node verifiche/peso.cjs URL lenta   # formato e MB per dispositivo, linea lenta
+node verifiche/scr.cjs URL                      # le scritte sopra il film, una schermata ciascuna
 node verifiche/blocco.cjs URL                   # avvio vietato, rete che fallisce: il film deve partire lo stesso
 node verifiche/v.cjs URL                        # telefono e iPad: fluidità (persi = fotogrammi saltati)
 ```
 Misurare i fotogrammi persi a processore libero, un controllo alla volta: insieme ad altri lavori i numeri non valgono. Obiettivo: meno di 5 su 391. Guardare con gli occhi il primo, l'ultimo e una ventina di fotogrammi in mezzo. Dopo la pubblicazione ripetere sull'indirizzo pubblico.
-Il browser di prova non legge l'mp4: la fluidità in alta definizione la conferma la persona sul suo PC, e va detto.
+Il browser di prova non legge l'HEVC (iPhone, Mac): lì ripiega sull'H.264. La prova su un iPhone vero la fa la persona, e va detto.
+
+## Peso
+Una visita intera deve stare intorno a 6 MB su PC e 4 MB su telefono: gli hosting fanno pagare o limitano il traffico. Non tornare all'H.264 pesante: a occhio l'AV1 a crf 42 è uguale e pesa un quinto.
+
+## Scritte sopra il film
+Il film racconta anche l'azienda: 4-5 dati (anni, macchine, materiali, clienti, provenienza), ognuno sulla scena che lo spiega. Stanno in `src/dati.js`, **mai dentro il video**: cambiarne una non costa un calcolo. Numero grande e al massimo 4 parole, circa un secondo l'una, niente scritte mentre c'è il nome 3D. I numeri li dà l'azienda; finché sono inventati `ESEMPIO = true` mostra "Dati di esempio" e la pagina resta su un indirizzo di prova con `noindex`.
 
 ## Licenze
 Solo materiale Poly Haven (CC0) e Pexels/Unsplash, senza marchi in vista. Foto e telefono provvisori vanno dichiarati alla persona.

@@ -3,8 +3,25 @@
 // Dall'armadio, tirando verso il basso o con la rotella in su, un secondo video lo riporta all'inizio.
 function video() { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true; return v; }
 
+// formati dal più leggero al più diffuso: AV1 (recenti), HEVC (iPhone, iPad, Mac), H.264 (tutti)
+const FORMATI = { av1: 'av01.0.13M.10', hevc: 'hvc1.1.6.L153.B0', h264: 'avc1.640033' };
+const MISURE = { 'o-hd': [2560, 1440, 6e6], o: [1920, 1080, 4e6], v: [1008, 2016, 4e6] };
+// il primo che il dispositivo decodifica con il suo chip; altrimenti il primo che regge senza scatti
+async function formato(v, misura) {
+  const [width, height, bitrate] = MISURE[misura]; let regge = null;
+  for (const [nome, codec] of Object.entries(FORMATI)) {
+    const contentType = `video/mp4; codecs="${codec}"`; if (!v.canPlayType(contentType)) continue;
+    try {
+      const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType, width, height, bitrate, framerate: 60 } });
+      if (r.supported && r.smooth) { if (r.powerEfficient) return nome; regge = nome; }     // senza chip conviene il più semplice
+    } catch { regge = nome; }
+  }
+  return regge;
+}
+
 export class Viaggio {
-  constructor(sezione, canvas, base, { fermo, dita, fine, inizio }) {
+  constructor(sezione, canvas, base, { fermo, dita, fine, inizio, passo = () => {} }) {
+    this.passo = passo;
     this.base = base; this.sez = sezione; this.stato = 'inizio'; this.fine = fine; this.inizio = inizio; this.fermo = fermo; this.dita = dita;
     const v = this.v = video(), w = this.w = video(); v.id = 'scena'; w.id = 'ritorno'; w.setAttribute('aria-hidden', 'true');
     v.setAttribute('role', 'img'); v.setAttribute('aria-label', canvas.getAttribute('aria-label')); canvas.replaceWith(v); v.after(w);
@@ -61,8 +78,13 @@ export class Viaggio {
   scarica() {
     const lato = this.lato; this.quota = 0;
     const giu = async () => {
-      const scelte = [...(await this.fino() ? [['-hd', 9]] : []), ['', 7], ['-lieve', 0], ['-lieve', 0]]; let male;
-      for (const [nome, entro] of scelte) try { this.versione = nome; await this.carica(this.v, lato + nome, entro, (q) => { this.quota = q; this.avviso(); }); return; } catch (e) { if (lato !== this.lato) return this.pronto; male = e; if (nome === '-lieve') await new Promise((x) => setTimeout(x, 800)); }
+      const hd = await this.fino(); this.est = (await formato(this.v, lato)) || 'h264'; let male;
+      const scelte = [...(hd ? [['-hd', 7, hd]] : []), ['', 7, this.est], ...(this.est === 'h264' ? [] : [['', 7, 'h264']]), ['-lieve', 0, 'h264'], ['-lieve', 0, 'av1']]; let rotto = '';
+      for (const [nome, entro, est] of scelte) {
+        if (est === rotto || (male?.name === 'AbortError' && est === 'h264' && !nome)) continue;     // formato che qui non si legge, o linea troppo lenta per il più pesante
+        try { await this.carica(this.v, `${lato}${nome}.${est}`, entro, (q) => { this.quota = q; this.avviso(); }); if (est === 'h264') this.est = est; return; }
+        catch (e) { if (lato !== this.lato) return this.pronto; male = e; if (e.message === 'formato') rotto = est; if (nome === '-lieve') await new Promise((x) => setTimeout(x, 800)); }
+      }
       throw male;
     };
     const p = this.pronto = giu(); p.catch(() => { if (this.pronto === p) this.pronto = null; });
@@ -80,28 +102,29 @@ export class Viaggio {
   }
   // schermi grandi: la versione in alta definizione, se il computer la regge e la linea è buona
   async fino() {
-    this.hd = false; const c = navigator.connection; if (this.dita || this.lato !== 'o' || innerWidth * (devicePixelRatio || 1) < 1250 || c?.saveData || c?.downlink < 5) return false;
-    const tipo = 'video/mp4; codecs="avc1.640033"'; if (!this.v.canPlayType(tipo)) return false;
-    try { const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: tipo, width: 2560, height: 1440, bitrate: 2.4e7, framerate: 60 } }); this.hd = r.supported && r.smooth; } catch { this.hd = true; }
-    return this.hd;
+    const c = navigator.connection; if (this.dita || this.lato !== 'o' || innerWidth * (devicePixelRatio || 1) < 1250 || c?.saveData || c?.downlink < 3) return null;
+    const f = await formato(this.v, 'o-hd'); return f === 'h264' ? null : f;     // in H.264 peserebbe troppo: meglio 1080p
   }
   // tutto in memoria prima di partire: durante il viaggio la rete non conta più
   // con "entro" si rinuncia presto se, a questa velocità, il video non arriverebbe in quei secondi
   async carica(v, nome, entro, quota) {
-    const lato = this.lato, est = v.canPlayType('video/mp4; codecs="avc1.64002A"') ? 'mp4' : 'webm', stop = new AbortController();
-    const r = await fetch(`${this.base}video/${nome}.${est}`, { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
-    const tot = +r.headers.get('content-length'), tipo = r.headers.get('content-type'); let b;
+    const lato = this.lato, stop = new AbortController();
+    const r = await fetch(`${this.base}video/${nome}.mp4`, { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
+    const tot = +r.headers.get('content-length'), tipo = 'video/mp4'; let b;
     if (quota && tot) {
       const pezzi = [], leggi = r.body.getReader(), t0 = performance.now(); let n = 0;
       const guardia = entro && setInterval(() => { const t = (performance.now() - t0) / 1000; if (t > entro || t * tot > n * entro) stop.abort(); }, 1800);
       try { for (;;) { const { done, value } = await leggi.read(); if (done) break; pezzi.push(value); n += value.length; quota(n / tot); } } finally { clearInterval(guardia); }
       b = new Blob(pezzi, { type: tipo });
-    } else b = await r.blob();
+    } else b = new Blob([await r.arrayBuffer()], { type: tipo });
     if (lato !== this.lato) throw new Error('girato'); if (v.src) URL.revokeObjectURL(v.src);
-    v.src = URL.createObjectURL(b); v.load();
+    v.src = URL.createObjectURL(b);
+    // certi dispositivi dichiarano un formato e poi non lo leggono: lo si scopre subito, non quando si preme
+    const letto = quota && new Promise((si, no) => { const t = setTimeout(si, 1000); v.addEventListener('loadedmetadata', () => { clearTimeout(t); si(); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); no(new Error('formato')); }, { once: true }); });
+    v.load(); await letto;
   }
   // il video di ritorno si scarica solo quando può servire, cioè arrivati all'armadio
-  prepara() { if (!this.indietro && !this.fermo) { this.indietro = this.carica(this.w, `${this.lato}${this.versione || ''}-ritorno`); this.indietro.catch(() => { this.indietro = null; }); } return this.indietro; }
+  prepara() { if (!this.indietro && !this.fermo) { this.indietro = this.carica(this.w, `${this.lato}-ritorno.${this.est}`); this.indietro.catch(() => { this.indietro = null; }); } return this.indietro; }
   async torna() {
     if (this.stato !== 'fine') return; this.stato = 'torna';
     if (this.fermo) { this.daCapo(); return; }
@@ -129,10 +152,12 @@ export class Viaggio {
   }
   suona() {
     const conTocco = this.gesto; this.gesto = false;
-    this.v.play().then(() => { this.vietato = false; this.sez.classList.add('suona'); this.avviso(); }, (e) => {
+    this.v.play().then(() => { this.vietato = false; this.sez.classList.add('suona'); this.avviso(); this.segui(); }, (e) => {
       if (this.stato !== 'corre' || e.name === 'AbortError') return;
       if (e.name === 'NotAllowedError' && !conTocco) { this.vietato = true; this.avviso(); } else this.finisci();
     });
   }
+  // chi ascolta sa a che secondo è il film, finché va
+  segui() { if (this.segue) return; this.segue = true; const giro = () => { if (this.stato !== 'corre') { this.segue = false; this.passo(null); return; } this.passo(this.v.currentTime); requestAnimationFrame(giro); }; giro(); }
   finisci() { if (this.stato === 'fine') return; this.stato = 'fine'; this.libero = false; this.arrivo = performance.now(); this.sez.classList.remove('corre', 'suona'); this.avviso(); this.fine(); this.pausa = setTimeout(() => this.v.pause(), 600); setTimeout(() => this.stato === 'fine' && this.prepara(), 1200); }
 }

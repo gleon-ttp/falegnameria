@@ -17,3 +17,9 @@ h1{font-size:clamp(44px,6.2vw,88px);line-height:1;letter-spacing:-.03em;max-widt
 @media(max-aspect-ratio:17/20){.velo{background:linear-gradient(180deg,#0c0a08a0,#0c0a0800 50%)}#testata nav{display:none}#testata .btn{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #carico{position:absolute;left:0;right:0;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);margin:auto;width:max-content;max-width:90vw;padding:12px 18px;border-radius:6px;background:#0c0a08c7;color:#fff;font-variant-numeric:tabular-nums;pointer-events:none}#carico:empty{display:none}
+/* le scritte sopra il film: testo in dati.js */
+#dati{position:absolute;inset:auto 0 0;margin:0;padding:0 var(--g) clamp(34px,7vh,72px);height:min(46%,460px);list-style:none;color:#fff;pointer-events:none;background:linear-gradient(0deg,#0c0a08d0,#0c0a088a 45%,#0c0a0800);opacity:0;transition:opacity .25s}.dati #dati{opacity:1}
+#dati li{position:absolute;left:var(--g);bottom:clamp(34px,7vh,72px);opacity:0;translate:0 26px;transition:opacity .12s,translate 0s .12s}#dati li.ora{opacity:1;translate:0;transition:opacity .16s,translate .5s var(--ease)}
+#dati b{display:block;font-size:clamp(84px,12vw,190px);line-height:.86;font-weight:600;letter-spacing:-.05em;margin-left:-.04em}#dati span{display:block;margin-top:14px;font-size:clamp(22px,2vw,32px);line-height:1.15;font-weight:520}
+#esempio{position:absolute;right:var(--g);top:92px;color:#fff;background:#0c0a08a6;padding:5px 10px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .25s}.dati #esempio{opacity:1}
+@media(max-aspect-ratio:17/20){#dati li{bottom:max(84px,calc(env(safe-area-inset-bottom) + 72px))}#esempio{top:76px}}
